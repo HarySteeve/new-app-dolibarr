@@ -1,14 +1,19 @@
 export interface User {
-    ref_employee: number,
+    id?: number,
+    ref: number,
+    statut: boolean,
+    status: boolean,
+    employee: boolean,
     lastname: string,
     gender: string,
     login: string,
-    pass_crypted: string,
     weeklyhours: number,
+    pass_crypted?: string,
+    pass?: string,
 }
 
 export interface UserParsed {
-    ref_employee: number,
+    ref : number,
     lastname: string,
     gender: string,
     login: string,
