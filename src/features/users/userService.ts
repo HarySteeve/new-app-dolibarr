@@ -1,5 +1,6 @@
+import Papa from 'papaparse';
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
-import type { User, UserParsed } from "./UserType";
+import type { User, UserCsv, UserParsed } from "./UserType";
 
 class UserService {
 
@@ -75,7 +76,7 @@ class UserService {
     }
 
     async deleteUser(ref: number): Promise<void> {
-        
+
         const user = await this.getUserByRef(ref);
 
         if (!user) {
@@ -87,6 +88,38 @@ class UserService {
         if (!response.success) {
             throw new Error(response.error || `Impossible de supprimer l'utilisateur avec la référence ${ref}`);
         }
+    }
+    // FONCTION PURGE
+    // TODO: a faire plus tard
+
+    usersCsvToUsersParsed(file: File): Promise<UserParsed[]> {
+        return new Promise((resolve, reject) => {
+            Papa.parse<UserCsv>(file, {
+                header: true, // Utilise la première ligne (Name, Status...) comme clés
+                skipEmptyLines: true,
+                complete: (results) => {
+                    try {
+                        const usersParsed: UserParsed[] = results.data.map((rows) => {
+                            return {
+                                ref: Number(rows.ref_employe) || 0,
+                                lastname: rows.nom,
+                                gender: rows.genre,
+                                login: rows.identifiant,
+                                password: rows.mdp,
+                                weeklyhours: Number(rows.heure_travail_semaine) || 0,
+                            }
+                        });
+
+                        resolve(usersParsed);
+                    } catch (error) {
+                        reject(new Error("Erreur lors du traitement initial du CSV feuille 1 User : " + error));
+                    }
+                },
+                error: (error) => {
+                    reject(error);
+                }
+            })
+        });
     }
 }
 

@@ -20,3 +20,12 @@ export interface UserParsed {
     password: string,
     weeklyhours: number,
 }
+
+export interface UserCsv {
+    ref_employe: string,
+    nom: string,
+    genre: string,
+    identifiant: string,
+    mdp: string,
+    heure_travail_semaine: string,
+}
