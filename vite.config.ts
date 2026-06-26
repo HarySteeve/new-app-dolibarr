@@ -10,30 +10,14 @@ export default defineConfig({
   server: {
     proxy: {
       // 1. Règle existante pour l'API REST v2
-      '/glpi/api': {
+      '/dolibarr/api': {
         target: 'http://localhost',
         changeOrigin: true,
         rewrite: (path) => 
           path.replace(
-            '/glpi/api',
-            '/api.php'
+            '/dolibarr/api',
+            '/api/index.php'
           ),
-      },
-      // 2. NOUVELLE RÈGLE : Pour l'inventaire natif (front/inventory.php)
-      '/glpi/front': {
-        target: 'http://localhost',
-        changeOrigin: true,
-        rewrite: (path) => 
-          path.replace(
-            '/glpi/front',
-            '/front'
-          ),
-      },
-      // 3. NOUVELLE RÈGLE : Redirection vers l'API v1 Legacy
-      '/glpi/apilegacy': {
-        target: 'http://localhost',
-        changeOrigin: true,
-        rewrite: (path) => path.replace('/glpi/apilegacy', '/apirest.php'),
       },
     },
   },
