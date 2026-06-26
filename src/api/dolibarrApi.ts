@@ -17,18 +17,33 @@ const handleResponse = async <T>(response: Response): Promise<ApiResponse<T>> =>
     let error: string | undefined;
 
     const dataText = await response.text();
-    if(success) {
-        if(dataText) {
+
+    if (success) {
+        // Si la requête a réussi et qu'il y a du contenu, on le parse
+        if (dataText) {
             try {
                 data = JSON.parse(dataText);
-            } catch (error) {
+            } catch (e) {
                 data = dataText as unknown as T;
             }
+        }
+        // Si dataText est vide, "data" reste simplement "null", ce qui est normal (ex: statut 204)
+    } else {
+        // Si la requête a échoué (ex: 400, 404, 500), on extrait le message d'erreur
+        if (dataText) {
+            try {
+                // Souvent, Dolibarr renvoie l'erreur au format JSON { "error": { "message": "..." } }
+                const parsedError = JSON.parse(dataText);
+                error = parsedError.error?.message || parsedError.message || dataText;
+            } catch (e) {
+                error = dataText;
+            }
         } else {
-            error = `Erreur HTTP status: ${status} -- ${dataText}`;
+            error = `Erreur HTTP status: ${status}`;
         }
     }
-    return { status, success, data, error }
+
+    return { status, success, data, error };
 };
 
 // ==========================================
@@ -65,9 +80,9 @@ export const apiFetchPost = async <T>(endpoint: string, body: unknown): Promise<
     return handleResponse<T>(response);
 };
 
-export const apiFetchPatch = async <T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> => {
+export const apiFetchPut = async <T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> => {
     const response = await fetch(`${BASE_URL}${endpoint}`, {
-        method: "PATCH",
+        method: "PUT",
         headers: { ...getHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
     });
