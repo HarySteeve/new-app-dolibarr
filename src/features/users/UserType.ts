@@ -10,6 +10,7 @@ export interface User {
     weeklyhours: number,
     pass_crypted?: string,
     pass?: string,
+    salary?: number,
 }
 
 export interface UserParsed {

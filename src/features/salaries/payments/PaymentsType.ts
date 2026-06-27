@@ -1,0 +1,15 @@
+export interface Payments {
+    id?: number,
+    fk_salary: number,
+    amounts: Record<number, number>,
+    datep: Date,
+    datepaye: Date,
+    fk_account: number,
+    bank_account: number,
+    accountid: number,
+    datev: Date,
+    paimenttype: number,
+    fk_typepayment: number,
+    chid: string,
+    num_payment: string,
+}
