@@ -45,3 +45,30 @@
         6. usePurgeAllSalaryPayments()
 
 - creation utils: fonction parse qui appelle salariesCsvToParsed(file) && salaryPaymentsCsvToParsed(file)
+
+
+{
+    ref: 4,
+    statut: true,
+    status: true,
+    employee: true,
+    lastname: "Hary",
+    gender: "homme",
+    login: "HarySteeve",
+    weeklyhours: 50,
+    pass: "mdp"
+}
+
+Parameter	Value	Description	Parameter Type	Data Type
+createUsersModel	
+{
+  "ref": 4,
+  "statut": true,
+  "status": true,
+  "employee": true,
+  "lastname": "Hary",
+  "gender": "homme",
+  "login": "HarySteeve",
+  "weeklyhours": 50,
+  "pass": "hImsghv2pqC0"
+}

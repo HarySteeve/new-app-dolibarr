@@ -7,7 +7,7 @@ class UserService {
     async createUser(payload: UserParsed): Promise<User> {
 
         const payloadUser: User = {
-            ref: payload.ref,
+            ref_employee: payload.ref,
             statut: true,
             status: true,
             employee: true,
@@ -18,15 +18,17 @@ class UserService {
             pass: payload.password
         }
 
-        const response = await apiFetchPost<User>("/users", payloadUser);
+        const response = await apiFetchPost<number>("/users", payloadUser);
 
         if(!response.success || !response.data) {
             throw new Error(response.error);
         }
 
-        const { pass, pass_crypted, ...cleanUser } = response.data;
+        const userIdCreated = response.data;
 
-        return cleanUser;
+        const { pass, ...cleanUser } = payloadUser;
+
+        return {...cleanUser, id: userIdCreated};
     }
 
     async getUsers(): Promise<User[]> {
@@ -56,6 +58,7 @@ class UserService {
         return cleanUser;
     }
 
+    // TODO return number not User
     async updateUser(ref: number, body: Partial<User>): Promise<User> {
 
         const user = await this.getUserByRef(ref);

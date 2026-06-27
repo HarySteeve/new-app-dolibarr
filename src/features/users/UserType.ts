@@ -1,6 +1,6 @@
 export interface User {
     id?: number,
-    ref: number,
+    ref_employee: number,
     statut: boolean,
     status: boolean,
     employee: boolean,
