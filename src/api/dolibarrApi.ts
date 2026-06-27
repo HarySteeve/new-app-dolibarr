@@ -2,6 +2,7 @@ const DOLIBARR_SERVER_URL = "http://localhost"; // 👈 REMPLACE par l'IP ou le 
 
 // 2. Configure tes points d'accès finaux réels
 const BASE_URL = `${DOLIBARR_SERVER_URL}/api/index.php`;
+const ADMIN_TOKEN = import.meta.env.VITE_DOLIBARR_ADMIN_TOKEN;
 
 export interface ApiResponse<T = any> {
     success: boolean;
@@ -50,7 +51,7 @@ const handleResponse = async <T>(response: Response): Promise<ApiResponse<T>> =>
 // 1. CONFIGURATION & HEADERS API V2
 // ==========================================
 const getHeaders = (): HeadersInit => {
-    const accessToken = "demokey";
+    const accessToken = ADMIN_TOKEN;
     if (!accessToken) {
         throw new Error("Jeton d'accès (Access Token) v2 manquant.");
     }
