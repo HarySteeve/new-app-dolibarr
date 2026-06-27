@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, Terminal, RefreshCw } from 'lucide-react';
+import { Play, Terminal, RefreshCw, Trash2 } from 'lucide-react';
 
 // Importation de la nouvelle zone Enfant
 import { UserImport } from '../users/import-reset/UserImport';
 
 // Hooks d'importation TanStack Query & existants
 import { useCreateUser } from '@features/users/useUser';
+import { usePurgeAllUsers } from '@features/users/useUser';
 
 // Types
 import type { UserParsed } from '@features/users/UserType';
@@ -30,6 +31,9 @@ export const GlobalImport: React.FC = () => {
 
     // --- INSTANCIATION DU HOOK TANSTACK QUERY (USERS) ---
     const { mutateAsync: triggerUserImport } = useCreateUser();
+    const { mutateAsync: triggerPurgeAllUsers, isPending: isUserPurging } = usePurgeAllUsers();
+
+    const isAnyResetting = isUserPurging;
 
     const addLog = (message: string, type: 'info' | 'success' | 'warning' | 'error' = 'info') => {
         const now = new Date().toLocaleTimeString();
@@ -103,6 +107,23 @@ export const GlobalImport: React.FC = () => {
         }
     };
 
+    const handleGlobalReset = async () => {
+        if (!window.confirm("Êtes-vous sûr de vouloir purger l'ensemble des utilisateurs importés dans Dolibarr ? Cette action est irréversible.")) {
+            return;
+        }
+
+        addLog("=== LANCEMENT DE LA PURGE GLOBALE DE LA BASE ===", "warning");
+
+        try {
+            await triggerPurgeAllUsers();
+            handleClearInterfaceStates();
+            addLog("Purge terminée avec succès. Base de données Dolibarr nettoyée.", "success");
+            
+        } catch (error: any) {
+            addLog(`Échec de la purge globale : ${error.message}`, "error");
+        }
+    }
+
     return (
         <div className="w-full max-w-5xl mx-auto p-4 space-y-6">
             {/* BARRE D'OUTILS PRINCIPALE */}
@@ -134,6 +155,16 @@ export const GlobalImport: React.FC = () => {
                     >
                         <Play className="h-3.5 w-3.5" />
                         Tout Injecter en Séquence
+                    </Button>
+
+                    <Button
+                        onClick={handleGlobalReset}
+                        disabled={isGlobalProcessing || isAnyResetting}
+                        variant="destructive"
+                        className="flex-1 md:flex-initial text-xs text-white font-semibold h-9 px-4 gap-2 bg-red-600 hover:bg-red-700 dark:bg-red-950 dark:hover:bg-red-900"
+                    >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {isAnyResetting ? "Purge en cours..." : "Tout Réinitialiser"}
                     </Button>
                 </div>
             </div>

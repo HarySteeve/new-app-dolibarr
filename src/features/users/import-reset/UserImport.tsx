@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { userService } from '../userService'; // Ajuste le chemin
 import type { UserParsed } from '../UserType'; // Ajuste le chemin
+import { usePurgeAllUsers } from '@features/users/useUser';
 
 interface UserImportProps {
     parsedUsers: UserParsed[];
@@ -23,6 +24,7 @@ export const UserImport: React.FC<UserImportProps> = ({
     onSingleImportTrigger,
 }) => {
     const [loading, setLoading] = useState(false);
+    const { mutateAsync: purgeUsers, isPending: isUsersPurging } = usePurgeAllUsers();
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -42,6 +44,25 @@ export const UserImport: React.FC<UserImportProps> = ({
     };
 
     // TODO: add function handle purge users
+    const handlePurgeUsers = async () => {
+        try {
+            const confirmFirst = window.confirm(
+                "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT tous les users importés de Dolibarr ?"
+            );
+        
+            if (!confirmFirst) return;
+            
+            await purgeUsers()
+
+            alert("User purges avec succes");
+
+            const fileInput = document.getElementById("user-csv-file") as HTMLInputElement;
+            if(fileInput) fileInput.value = "";
+
+        } catch (error: any) {
+            console.log("Erreur lors de la suppression individuel d'User: " + error.message);
+        }
+    }
 
     return (
         <Card className="w-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
@@ -131,7 +152,7 @@ export const UserImport: React.FC<UserImportProps> = ({
                     <Button
                         type="button"
                         variant="destructive"
-                        // onClick={}
+                        onClick={handlePurgeUsers}
                         disabled={loading || isProcessing}
                         className="w-full h-8 text-[11px] font-semibold bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:text-red-400 dark:hover:bg-red-950/40 border border-transparent"
                     >
