@@ -67,7 +67,7 @@ class UserService {
             throw new Error(`L'utilisateur avec la référence ${ref} n'existe pas.`);
         }
 
-        const response = await apiFetchPut<User>(`/users/${user.id}`, body);
+        const response = await apiFetchPut<any>(`/users/${user.id}`, body);
 
         if(!response.success || !response.data) {
             throw new Error(response.error);
@@ -75,7 +75,19 @@ class UserService {
 
         const { pass, pass_crypted, ...cleanUser } = response.data;
 
-        return cleanUser as User;
+        const updateUser: User = {
+            id: Number(cleanUser.id),
+            ref_employee: Number(cleanUser.ref_employee),
+            statut: cleanUser.statut === "1",
+            status: cleanUser.status === "1",
+            employee: cleanUser.employee === "1",
+            lastname: cleanUser.lastname,
+            gender: cleanUser.gender,
+            login: cleanUser.login, 
+            weeklyhours: cleanUser.weeklyhours? parseFloat(cleanUser.weeklyhours) : 0.0,
+        }
+
+        return updateUser;
     }
 
     async deleteUser(ref: number): Promise<void> {
