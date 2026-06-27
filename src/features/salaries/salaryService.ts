@@ -94,6 +94,15 @@ class SalaryService {
             throw new Error("[Delete Salary Error]: " + response.error);
         }
     }
+
+    parseToSalary(payload: Salary): Salary {
+        return {
+            ...payload,
+            datesp: payload.datesp.includes('/')? dateUtils.formatFRToYYYYMMDD(payload.datesp) : payload.datesp,
+            dateep: payload.dateep.includes('/')? dateUtils.formatFRToYYYYMMDD(payload.dateep) : payload.dateep,
+            paye: false,
+        };
+    }
 }
 
 export const salaryService = new SalaryService();
