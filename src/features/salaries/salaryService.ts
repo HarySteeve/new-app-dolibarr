@@ -13,7 +13,7 @@ class SalaryService {
             dateep: rawData.dateep ? dateUtils.formatTimestampToYYYYMMDD(rawData.dateep) : "",
             amount: rawData.amount ? parseFloat(rawData.amount) : 0,
             label: rawData.label || "",
-            paye: rawData.paye === "1",
+            paye: rawData.paye === "1"? true : false,
         };
     }
 
