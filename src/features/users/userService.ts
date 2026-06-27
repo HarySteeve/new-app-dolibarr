@@ -109,6 +109,27 @@ class UserService {
     }
     // FONCTION PURGE
     // TODO: a faire plus tard
+    async purgeAllUsers(): Promise<void> {
+        try {
+            const allUsers = await this.getUsers();
+
+            const usersToPurge = allUsers.filter(user => user.login !== "login" && user.id !== 1);
+
+            if(usersToPurge.length === 0) {
+                throw new Error("Aucun utilisateur importé disponible à purger.");
+            }
+
+            for(const user of usersToPurge) {
+                const response = await apiFetchDelete(`users/${user.id}`);
+
+                if(!response.success) {
+                    console.error(`Impossible de supprimer l'utilisateur ID ${user.id}: ${response.error}`);
+                }
+            }
+        } catch (error: any) {
+            throw new Error("Erreur lors de la purge des utilisateurs : " + error.message);
+        }
+    }
 
     usersCsvToUsersParsed(file: File): Promise<UserParsed[]> {
         return new Promise((resolve, reject) => {
