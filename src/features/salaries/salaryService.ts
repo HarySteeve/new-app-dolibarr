@@ -1,0 +1,99 @@
+import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
+import type { Salary } from "./SalaryType";
+import { dateUtils } from "@/utils/dateUtils";
+
+class SalaryService {
+    mapToSalary(rawData: any): Salary {
+        return {
+            id: rawData.id ? Number(rawData.id) : undefined,
+            ref_ext: Number(rawData.ref_ext || rawData.ref || 0),
+            fk_user: Number(rawData.fk_user),
+            // Dolibarr renvoie des secondes. On multiplie par 1000 pour les millisecondes JS
+            datesp: rawData.datesp ? dateUtils.formatTimestampToYYYYMMDD(rawData.datesp) : "",
+            dateep: rawData.dateep ? dateUtils.formatTimestampToYYYYMMDD(rawData.dateep) : "",
+            amount: rawData.amount ? parseFloat(rawData.amount) : 0,
+            label: rawData.label || "",
+            paye: rawData.paye === "1",
+        };
+    }
+
+    async createSalary(payload: Salary): Promise<Salary> {
+        const response = await apiFetchPost<number>(`/salaries`, payload);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Create salary error]: " + response.error);
+        }
+
+        const salaryId = response.data;
+
+        return { ...payload, id: salaryId };
+    }
+
+    async getSalaries(): Promise<Salary[]> {
+        const response = await apiFetchGet<any[]>(`salaries`);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Get salaries error]: " + response.error);
+        }
+
+        return response.data.map((salaryBrut) => {return this.mapToSalary(salaryBrut    )});
+    }
+
+    async getSalaryByRefExt(refExt: number): Promise<Salary | null> {
+        try {
+            const allSalaries = await this.getSalaries();
+
+            const salary = allSalaries.find(salaryBrut => salaryBrut.ref_ext === refExt);
+
+            return salary || null
+        } catch (error) {
+            console.error(`[SalaryService]: Impossible de récupérer le salaire pour ref_ext ${refExt}`, error);
+            return null;    
+        }
+    }
+
+    async updateSalary(refExt: number, newValues: Partial<Salary>): Promise<Salary> {
+        const salary = await this.getSalaryByRefExt(refExt);
+
+        if (!salary) {
+            throw new Error(`Le salaire avec la ref_ext ${refExt} n'existe pas`);
+        }
+
+        // On prépare l'objet partiel destiné à Dolibarr en convertissant les types si présents
+        const valuesToDolibarr: any = { ...newValues };
+        
+        if (newValues.paye !== undefined) {
+            valuesToDolibarr.paye = newValues.paye ? "1" : "0";
+        }
+        if (newValues.datesp) {
+            valuesToDolibarr.datesp = newValues.datesp.includes('/') ? dateUtils.formatFRToYYYYMMDD(newValues.datesp) : newValues.datesp;
+        }
+        if (newValues.dateep) {
+            valuesToDolibarr.dateep = newValues.dateep.includes('/') ? dateUtils.formatFRToYYYYMMDD(newValues.dateep) : newValues.dateep;
+        }
+
+        const response = await apiFetchPut<any>(`/salaries/${salary.id}`, valuesToDolibarr);
+
+        if (!response.success || !response.data) {
+            throw new Error("[Update Salary Error]: " + response.error);
+        }
+
+        return this.mapToSalary(response.data);
+    }
+
+    async deleteSalary(refExt: number): Promise<void> {
+        const salary = await this.getSalaryByRefExt(refExt);
+
+        if(!salary) {
+            throw new Error(`Le salaire avec la ref_ext ${refExt} n'existe pas`);
+        }
+
+        const response = await apiFetchDelete(`salaries/${salary.id}`);
+
+        if(!response.success) {
+            throw new Error("[Delete Salary Error]: " + response.error);
+        }
+    }
+}
+
+export const salaryService = new SalaryService();
