@@ -101,7 +101,7 @@ class UserService {
             throw new Error(`L'utilisateur avec la référence ${ref} n'existe pas.`);
         }
 
-        const response = await apiFetchDelete(`/users/${(user as any).id}`);
+        const response = await apiFetchDelete(`/users/${user.id}`);
 
         if (!response.success) {
             throw new Error(response.error || `Impossible de supprimer l'utilisateur avec la référence ${ref}`);
