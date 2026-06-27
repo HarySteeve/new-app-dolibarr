@@ -18,7 +18,7 @@ interface LogMessage {
     message: string;
 }
 
-export const GlobalImportDashboard: React.FC = () => {
+export const GlobalImport: React.FC = () => {
     const [globalLogs, setGlobalLogs] = useState<LogMessage[]>([]);
     const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
 
