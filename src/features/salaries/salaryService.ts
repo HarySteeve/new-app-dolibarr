@@ -103,6 +103,32 @@ class SalaryService {
             paye: false,
         };
     }
+
+    async purgeAllSalaries(): Promise<void> {
+        try {
+            const allSalaries = await this.getSalaries();
+
+            if(allSalaries.length === 0) {
+                throw new Error("[Purge Salaries Error]: Aucun salaire importe disponible a purger");
+            }
+
+            let deletedCount = 0;
+
+            for(const salary of allSalaries) {
+                const response = await apiFetchDelete(`/salaries/${salary.id}`);
+
+                if(!response.success) {
+                    console.error(`Impossible de supprimer le salaire ID ${salary.id}: ${response.error}`);
+                } else {
+                    deletedCount++;
+                }
+            }
+            
+            console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allSalaries.length} salaires supprimés.`);
+        } catch (error) {
+            throw new Error("Erreur lors de la purge des salaires : " + error);
+        }
+    }
 }
 
 export const salaryService = new SalaryService();
