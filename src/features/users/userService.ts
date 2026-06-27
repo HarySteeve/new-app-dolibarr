@@ -4,6 +4,20 @@ import type { User, UserCsv, UserParsed } from "./UserType";
 
 class UserService {
 
+    mapToUser(rawData: any): User {
+        return {
+            id: rawData.id ? Number(rawData.id) : undefined,
+            ref_employee: Number(rawData.ref_employee),
+            statut: rawData.statut === "1",
+            status: rawData.status === "1",
+            employee: rawData.employee === "1",
+            lastname: rawData.lastname || "",
+            gender: rawData.gender || "",
+            login: rawData.login || "",
+            weeklyhours: rawData.weeklyhours ? parseFloat(rawData.weeklyhours) : 0,
+        };
+    }
+
     async createUser(payload: UserParsed): Promise<User> {
 
         const payloadUser: User = {
@@ -39,12 +53,12 @@ class UserService {
             throw new Error(response.error);
         }
 
-        return response.data.map(({pass, pass_crypted, ...cleanUser}) => { return cleanUser as User });
+        return response.data.map((userBrut) => { return this.mapToUser(userBrut) });
     }
 
-    async getUserByRef(ref: number): Promise<User | null> {
+    async getUserByRefEmployee(ref: number): Promise<User | null> {
 
-        const sqlFilters = `(t.ref:=:${ref})`;
+        const sqlFilters = `(t.ref_employee:=:${ref})`;
         const response = await apiFetchGet<User[]>(`/users/${sqlFilters}`);
 
         if(!response.success || !response.data) {
@@ -53,15 +67,14 @@ class UserService {
 
         if(response.data.length === 0) return null;
 
-        const [foudUser] = response.data;
-        const { pass, pass_crypted, ...cleanUser } = foudUser;
-        return cleanUser;
+        const [foundUser] = response.data;
+        return this.mapToUser(foundUser);
     }
 
     // TODO return number not User
     async updateUser(ref: number, body: Partial<User>): Promise<User> {
 
-        const user = await this.getUserByRef(ref);
+        const user = await this.getUserByRefEmployee(ref);
 
         if(!user) {
             throw new Error(`L'utilisateur avec la référence ${ref} n'existe pas.`);
@@ -75,24 +88,14 @@ class UserService {
 
         const { pass, pass_crypted, ...cleanUser } = response.data;
 
-        const updateUser: User = {
-            id: Number(cleanUser.id),
-            ref_employee: Number(cleanUser.ref_employee),
-            statut: cleanUser.statut === "1",
-            status: cleanUser.status === "1",
-            employee: cleanUser.employee === "1",
-            lastname: cleanUser.lastname,
-            gender: cleanUser.gender,
-            login: cleanUser.login, 
-            weeklyhours: cleanUser.weeklyhours? parseFloat(cleanUser.weeklyhours) : 0.0,
-        }
+        const updateUser = this.mapToUser(cleanUser);
 
         return updateUser;
     }
 
     async deleteUser(ref: number): Promise<void> {
 
-        const user = await this.getUserByRef(ref);
+        const user = await this.getUserByRefEmployee(ref);
 
         if (!user) {
             throw new Error(`L'utilisateur avec la référence ${ref} n'existe pas.`);
