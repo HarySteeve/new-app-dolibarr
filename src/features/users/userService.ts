@@ -120,7 +120,7 @@ class UserService {
             }
 
             for(const user of usersToPurge) {
-                const response = await apiFetchDelete(`users/${user.id}`);
+                const response = await apiFetchDelete(`/users/${user.id}`);
 
                 if(!response.success) {
                     console.error(`Impossible de supprimer l'utilisateur ID ${user.id}: ${response.error}`);
