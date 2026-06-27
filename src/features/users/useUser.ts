@@ -53,3 +53,14 @@ export const useDeleteUser = () => {
         },
     });
 };
+
+export const usePurgeAllUsers = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, Error>({
+        mutationFn: () => userService.purgeAllUsers(),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: ['users']});
+        }
+    });
+};
