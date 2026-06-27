@@ -45,13 +45,13 @@ export const UserImport: React.FC<UserImportProps> = ({
 
     return (
         <Card className="w-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-            <CardHeader className="p-4">
+            <CardHeader className="px-4">
                 <CardTitle className="text-base font-bold">Importation des Utilisateurs</CardTitle>
                 <CardDescription className="text-xs">
                     Format accepté : .csv (ref_employe, nom, genre, identifiant, mdp, heure_travail_semaine)
                 </CardDescription>
             </CardHeader>
-            <CardContent className="p-4 pt-0 space-y-4">
+            <CardContent className="px-4 pt-0 space-y-4">
                 <div className="grid w-full items-center gap-1.5">
                     <Input 
                         id="user-csv-file" 
