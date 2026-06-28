@@ -17,7 +17,7 @@ class PaymentsService {
             bank_account: Number(rawData.bank_account || 0),
             accountid: Number(rawData.accountid || 0),
             datev: dateUtils.formatTimestampToYYYYMMDD(rawData.datep) || "",
-            paimenttype: Number(rawData.paimenttype || 0),
+            paiementtype: Number(rawData.paimenttype || 0),
             fk_typepayment: Number(rawData.fk_typepayment || 0),
             chid: rawData.chid || "",
             num_payment: rawData.num_payment || "",
@@ -66,7 +66,6 @@ class PaymentsService {
         
         const payloadPayment: Payments = {
             ...payload,
-            amount: amountToPaid, // On s'assure d'enregistrer le montant ajusté
             amounts: {
                 [payload.fk_salary]: amountToPaid, // Correction : Pas besoin de ré-appeler getAmountToPaid ici
             }
@@ -136,7 +135,7 @@ class PaymentsService {
             bank_account: 2,
             accountid: 2,
             datev: new Date().toISOString().split('T')[0],
-            paimenttype: 6,
+            paiementtype: 6,
             fk_typepayment: 6,
             chid: '',
             num_payment: '',

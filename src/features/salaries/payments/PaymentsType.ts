@@ -9,7 +9,7 @@ export interface Payments {
     bank_account: number,
     accountid: number,
     datev: string,
-    paimenttype: number,
+    paiementtype: number,
     fk_typepayment: number,
     chid: string,
     num_payment: string,

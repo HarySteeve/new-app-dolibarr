@@ -59,6 +59,9 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
                         "Ref Salaire Lié": item.salary.ref_ext, // Pour savoir à quel salaire ça appartient
                         "Date Paiement": p.datep,
                         "Montant": montantPaiement,
+                        "paimenttype": p.paiementtype,
+                        "fk_typepayment": p.fk_typepayment,
+                        "chid": p.chid
                     };
                 });
             });
