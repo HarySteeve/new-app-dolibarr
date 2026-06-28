@@ -114,11 +114,23 @@ class SalaryService {
         }
     }
 
-    parseToSalary(payload: Salary): Salary {
+    parseToSalary(payload: Partial<Salary>): Salary {
+        const defaultSalary: Salary = {
+            ref_ext: payload.ref_ext || 0,
+            fk_user: payload.fk_user || 0,
+            amount: payload.amount || 0,
+            datesp: "",
+            dateep: "",
+            paye: false,
+            label: `Salaire Ext Ref ${payload.ref_ext || 0}`
+        };
+
+        const finalSalary = { ...defaultSalary, ...payload };
+
         return {
-            ...payload,
-            datesp: payload.datesp.includes('/')? dateUtils.formatFRToYYYYMMDD(payload.datesp) : payload.datesp,
-            dateep: payload.dateep.includes('/')? dateUtils.formatFRToYYYYMMDD(payload.dateep) : payload.dateep,
+            ...finalSalary,
+            datesp: finalSalary.datesp.includes('/') ? dateUtils.formatFRToYYYYMMDD(finalSalary.datesp) : finalSalary.datesp,
+            dateep: finalSalary.dateep.includes('/') ? dateUtils.formatFRToYYYYMMDD(finalSalary.dateep) : finalSalary.dateep,
             paye: false,
         };
     }
