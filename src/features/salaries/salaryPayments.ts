@@ -51,7 +51,8 @@ class SalaryPayments {
                             
                             const montant = parseFloat(row.montant.replace(',', '.'));
                             const paiementRaw = row.paiement || "";
-
+                            // Ajoute ce log temporaire pour voir la structure exacte du texte brut :
+                            console.log(`Contenu brut de paiementRaw pour ref ${refSalaire} :`, paiementRaw);
                             let fkSalary: number | undefined = undefined;
                             let fkUser: number | undefined = undefined;
                             
@@ -88,7 +89,8 @@ class SalaryPayments {
                             const parsedPayments: Payments[] = [];
 
                             if (paiementRaw && paiementRaw !== "{}") {
-                                const paymentRegex = /\[""([^""]+)""\s*,\s*([\d.,]+)\]/g;
+                                // 🌟 REHEX CORRIGÉE : On cherche un seul guillemet [ " date " , montant ]
+                                const paymentRegex = /\["([^"]+)"\s*,\s*([\d.,]+)\]/g;
                                 let match;
 
                                 while ((match = paymentRegex.exec(paiementRaw)) !== null) {

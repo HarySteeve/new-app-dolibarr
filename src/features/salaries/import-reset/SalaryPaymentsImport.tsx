@@ -35,6 +35,35 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
         try {
             // Utilisation de ta fonction de parsing CSV complétée précédemment
             const data = await salaryPaymentsService.parseCsvToSalaryPayments(file);
+            console.log("=== Structure complète ===", data);
+
+            // 2. Le console.table "aplati" (idéal pour voir un beau tableau résumé)
+            console.table(
+                data.map((item) => ({
+                    "Ref Salaire": item.salary.ref_ext,
+                    "Montant": item.salary.amount,
+                    "Date Début": item.salary.datesp,
+                    "ID Usr Dolibarr": item.salary.fk_user,
+                    "Nb Paiements": item.payments.length
+                }))
+            );
+
+            // 1. On "aplatit" tous les paiements dans une seule liste pour console.table
+            const tousLesPaiements = data.flatMap((item) => {
+                return item.payments.map((p) => {
+                    // On récupère le montant stocké dans l'objet amounts { 0: montant }
+                    const montantPaiement = p.amounts?.[0] || 0;
+
+                    return {
+                        "Ref Salaire Lié": item.salary.ref_ext, // Pour savoir à quel salaire ça appartient
+                        "Date Paiement": p.datep,
+                        "Montant": montantPaiement,
+                    };
+                });
+            });
+
+            console.log("=== Détails de tous les sous-paiements ===");
+            console.table(tousLesPaiements);
             onDataParsed(data);
         } catch (error) {
             console.error("Erreur lors du parsing du CSV Utilisateurs :", error);
