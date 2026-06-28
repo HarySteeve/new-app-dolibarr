@@ -52,6 +52,19 @@ class SalaryService {
         }
     }
 
+    async getSalaryById(id: number): Promise<Salary | null> {
+        try {
+            const allSalaries = await this.getSalaries();
+
+            const salary = allSalaries.find(salaryBrut => salaryBrut.id === id);
+
+            return salary || null
+        } catch (error) {
+            console.error(`[SalaryService]: Impossible de récupérer le salaire pour ref_ext ${id}`, error);
+            return null;    
+        }
+    }
+
     async updateSalary(refExt: number, newValues: Partial<Salary>): Promise<Salary> {
         const salary = await this.getSalaryByRefExt(refExt);
 
@@ -123,7 +136,7 @@ class SalaryService {
                     deletedCount++;
                 }
             }
-            
+
             console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allSalaries.length} salaires supprimés.`);
         } catch (error) {
             throw new Error("Erreur lors de la purge des salaires : " + error);
