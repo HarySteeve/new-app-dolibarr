@@ -149,24 +149,24 @@ class PaymentsService {
     }
 
     async purgeAllSalaryPayments(): Promise<void> {
-        const allSalaries = await salaryService.getSalaries();
+        const allPayments = await this.getPayments();
 
-        if(allSalaries.length === 0) {
-            throw new Error("[Purge Salary Payements Error]: aucuns salaires trouves");
+        if(allPayments.length === 0) {
+            throw new Error("[Purge Salary Payements Error]: aucuns payments trouves");
         }
 
         let deletedCount = 0;
-        for(const salary of allSalaries) {
-            const response = await apiFetchDelete(`/salaries/${salary.id}/payments`)
+        for(const payment of allPayments) {
+            const response = await apiFetchDelete(`/salaries/${payment.id}/payments`)
 
             if(!response.success) {
-                console.error(`Impossible de supprimer le salaire ID ${salary.id}: ${response.error}`);
+                console.error(`Impossible de supprimer le payment ID ${payment.id} du fk_salary ${payment.fk_salary}: ${response.error}`);
             } else {
                 deletedCount++;
             }
         }
 
-        console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allSalaries.length} /salaries/id/payments.`);
+        console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allPayments.length} /salaries/id/payments.`);
     }
 }
 
