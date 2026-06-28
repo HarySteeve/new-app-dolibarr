@@ -43,6 +43,7 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
                     "Ref Salaire": item.salary.ref_ext,
                     "Montant": item.salary.amount,
                     "Date Début": item.salary.datesp,
+                    "Date Fin": item.salary.dateep,
                     "ID Usr Dolibarr": item.salary.fk_user,
                     "Nb Paiements": item.payments.length
                 }))

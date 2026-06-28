@@ -96,7 +96,7 @@ class SalaryPayments {
                                 while ((match = paymentRegex.exec(paiementRaw)) !== null) {
                                     const rawDate = match[1];
                                     const rawAmount = parseFloat(match[2].replace(',', '.'));
-
+                                    console.log("RAWDATE: " + rawDate);
                                     let formattedDatep = rawDate;
                                     if (rawDate.includes('/')) {
                                         formattedDatep = dateUtils.formatFRToYYYYMMDD(rawDate);

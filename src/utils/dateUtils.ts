@@ -10,7 +10,14 @@ class DateUtils {
 
     formatFRToYYYYMMDD(dateStr: string): string {
         if (!dateStr || !dateStr.includes('/')) return dateStr;
-        const [day, month, year] = dateStr.split('/');
+        
+        let [day, month, year] = dateStr.split('/');
+        
+        // 🌟 Si l'année ne fait que 2 caractères (ex: "26"), on ajoute "20" devant
+        if (year && year.length === 2) {
+            year = `20${year}`;
+        }
+        
         return `${year}-${month}-${day}`;
     }
 }
