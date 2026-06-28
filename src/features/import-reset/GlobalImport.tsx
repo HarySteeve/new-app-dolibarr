@@ -5,13 +5,17 @@ import { Play, Terminal, RefreshCw, Trash2 } from 'lucide-react';
 
 // Importation de la nouvelle zone Enfant
 import { UserImport } from '../users/import-reset/UserImport';
+import { SalaryPaymentsImport } from '../salaries/import-reset/SalaryPaymentsImport';
 
 // Hooks d'importation TanStack Query & existants
 import { useCreateUser } from '@features/users/useUser';
 import { usePurgeAllUsers } from '@features/users/useUser';
 
+import { useCreateSalaryPayments } from '../salaries/useSalaryPayments';
+
 // Types
 import type { UserParsed } from '@features/users/UserType';
+import type { SalaryPaymentsInterface } from '../salaries/salaryPayments';
 
 interface LogMessage {
     timestamp: string;
@@ -23,15 +27,22 @@ export const GlobalImport: React.FC = () => {
     const [globalLogs, setGlobalLogs] = useState<LogMessage[]>([]);
     const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
 
-    // --- ÉTATS CENTRALISÉS NOUVEAU MODULE : USERS ---
+    // --- ÉTATS CENTRALISÉS NOUVEAU MODULE : USERS --- ETC
     const [parsedUsers, setParsedUsers] = useState<UserParsed[]>([]);
     const [userIsProcessing, setUserIsProcessing] = useState(false);
     const [userProgress, setUserProgress] = useState(0);
     const [userReport, setUserReport] = useState<any[]>([]);
 
-    // --- INSTANCIATION DU HOOK TANSTACK QUERY (USERS) ---
+    const [parsedSalaryPayments, setParsedSalaryPayments] = useState<SalaryPaymentsInterface[]>([]);
+    const [salaryPaymentsIsProcessing, setSalaryPaymentsIsProcessing] = useState(false);
+    const [salaryPaymentsProgress, setsalaryPaymentsProgress] = useState(0);
+    const [salaryPaymentsReport, setsalaryPaymentsReport] = useState<any[]>([]);
+
+    // --- INSTANCIATION DU HOOK TANSTACK QUERY (USERS) --- ETC
     const { mutateAsync: triggerUserImport } = useCreateUser();
     const { mutateAsync: triggerPurgeAllUsers, isPending: isUserPurging } = usePurgeAllUsers();
+
+    const { mutateAsync: triggerSalaryPaymentsImport } = useCreateSalaryPayments();
 
     const isAnyResetting = isUserPurging;
 
@@ -48,6 +59,10 @@ export const GlobalImport: React.FC = () => {
         setParsedUsers([]);
         setUserReport([]);
         setUserProgress(0);
+
+        setParsedSalaryPayments([]);
+        setsalaryPaymentsReport([]);
+        setsalaryPaymentsProgress(0);
 
         addLog("Interface réinitialisée. Rapports et fichiers locaux effacés.", "info");
     };
@@ -86,6 +101,39 @@ export const GlobalImport: React.FC = () => {
         }
     };
 
+    const executeSalaryPaymentsImport = async (salaryPaymentsToImport: SalaryPaymentsInterface[]): Promise<boolean> => {
+        if (salaryPaymentsToImport.length === 0) return false;
+        setSalaryPaymentsIsProcessing(true);
+        setsalaryPaymentsProgress(0);
+        setsalaryPaymentsReport([]);
+        addLog(`[SalaryPayments] Lancement de l'importation (${salaryPaymentsToImport.length} salary-payments)...`, "info");
+
+        try {
+            // Simulation/Suivi de progression par batchs ou complet
+            setsalaryPaymentsProgress(50);
+            const result = await triggerSalaryPaymentsImport(salaryPaymentsToImport);
+            setsalaryPaymentsProgress(100);
+
+            // Génération dynamique du rapport de succès
+            const reports = result.map(sp => ({
+                title: `Salaire du ${sp.salary.dateep} au ${sp.salary.datesp}`,
+                details: `Salaire et payment v2 créé avec succès (${sp.payments.length} payments)`,
+                status: 'success'
+            }));
+
+            setsalaryPaymentsReport(reports);
+            addLog(`[SalaryPayments] Importation achevée : ${reports.length} Salaire et payments synchronisés.`, "success");
+            return true;
+        } catch (error: any) {
+            setsalaryPaymentsProgress(0);
+            setsalaryPaymentsReport([{ title: "Erreur globale", details: error.message, status: "error" }]);
+            addLog(`[SalaryPayments] Échec critique : ${error.message}`, "error");
+            return false;
+        } finally {
+            setSalaryPaymentsIsProcessing(false);
+        }
+    };
+
     // --- BATCH SEQUENTIEL GLOBAL COMPLETÉ ---
     const handleTriggerAllImports = async () => {
         addLog("=== DÉMARRAGE DE L'INJECTION GLOBALE SEQUENTIELLE ===", "info");
@@ -97,6 +145,12 @@ export const GlobalImport: React.FC = () => {
                 await executeUserImport(parsedUsers);
             } else {
                 addLog("Zone Users : Aucun compte prêt. Étape ignorée.", "warning");
+            }
+
+            if(parsedSalaryPayments.length > 0) {
+                await executeSalaryPaymentsImport(parsedSalaryPayments);
+            } else {
+                addLog("Zone SalaryPayments : Aucun salaire et payment prêt. Étape ignorée.", "warning");
             }
 
             addLog("=== CONSOLE GLOBAL PROCESSUS TERMINÉ ===", "success");
@@ -185,7 +239,14 @@ export const GlobalImport: React.FC = () => {
 
                 {/* COLONNE DROITE */}
                 <div className="space-y-6">
-
+                    <SalaryPaymentsImport
+                        parsedSalaryPayments={parsedSalaryPayments}
+                        onDataParsed={setParsedSalaryPayments}
+                        isProcessing={salaryPaymentsIsProcessing || isGlobalProcessing}
+                        progress={salaryPaymentsProgress}
+                        importReport={salaryPaymentsReport}
+                        onSingleImportTrigger={() => executeSalaryPaymentsImport(parsedSalaryPayments)}
+                    />
                 </div>
             </div>
 
