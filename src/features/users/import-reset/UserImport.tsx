@@ -153,7 +153,7 @@ export const UserImport: React.FC<UserImportProps> = ({
                         type="button"
                         variant="destructive"
                         onClick={handlePurgeUsers}
-                        disabled={loading || isProcessing}
+                        disabled={isUsersPurging || isProcessing}
                         className="w-full h-8 text-[11px] font-semibold bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:text-red-400 dark:hover:bg-red-950/40 border border-transparent"
                     >
                         Purger les états locaux Utilisateurs
