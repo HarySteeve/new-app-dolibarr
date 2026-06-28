@@ -7,4 +7,5 @@ export interface Salary {
     amount: number,
     label: string,
     paye: boolean,
+    array_options: Record<string, number>
 }

@@ -14,6 +14,7 @@ class SalaryService {
             amount: rawData.amount ? parseFloat(rawData.amount) : 0,
             label: rawData.label || "",
             paye: rawData.paye === "1"? true : false,
+            array_options: rawData.array_options,
         };
     }
 
@@ -122,7 +123,11 @@ class SalaryService {
             datesp: "",
             dateep: "",
             paye: false,
-            label: `Salaire Ext Ref ${payload.ref_ext || 0}`
+            label: `Salaire Ext Ref ${payload.ref_ext || 0}`,
+            // 🌟 On envoie la référence dans les extrafields attendus par Dolibarr
+            array_options: {
+                "options_ref_externe": payload.ref_ext || 0// Dolibarr préfixe souvent par "options_" à l'API
+            }
         };
 
         const finalSalary = { ...defaultSalary, ...payload };
