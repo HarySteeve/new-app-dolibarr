@@ -107,7 +107,7 @@ class SalaryPayments {
                                         datep: formattedDatep,
                                         datepaye: formattedDatep,
                                         datev: formattedDatep,
-                                        amounts: { 0: rawAmount },
+                                        amounts: { 0: rawAmount.toString() },
                                     });
 
                                     parsedPayments.push(paymentItem);
@@ -144,7 +144,7 @@ class SalaryPayments {
             const newSalaryId = salaryCreated.id;
 
             for(const payments of payload.payments) {
-                const rowAmounts = payments.amounts?.[0] || 0;
+                const rowAmounts = payments.amounts?.[0] || "";
 
                 const created = await paymentsService.createPayment({
                     ...payments,

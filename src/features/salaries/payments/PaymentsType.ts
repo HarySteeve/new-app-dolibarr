@@ -2,7 +2,7 @@ export interface Payments {
     id?: number,
     fk_salary: number,
     amount?: number,
-    amounts?: Record<number, number>,
+    amounts?: {[id: number]: string},
     datep: string,
     datepaye: string,
     fk_account: number,

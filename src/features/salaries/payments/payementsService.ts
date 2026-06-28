@@ -67,7 +67,7 @@ class PaymentsService {
         const payloadPayment: Payments = {
             ...payload,
             amounts: {
-                [payload.fk_salary]: amountToPaid, // Correction : Pas besoin de ré-appeler getAmountToPaid ici
+                [payload.fk_salary]: amountToPaid.toString(), // Correction : Pas besoin de ré-appeler getAmountToPaid ici
             }
         };
 
@@ -128,7 +128,7 @@ class PaymentsService {
 
         const defaultPayments: Payments = {
             fk_salary: fkSalary,
-            amounts: fkSalary? {[fkSalary]: 0} : {},
+            amounts: fkSalary? {[fkSalary]: "0"} : {},
             datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
             datepaye: new Date().toISOString().split('T')[0],
             fk_account: 2,
@@ -137,8 +137,8 @@ class PaymentsService {
             datev: new Date().toISOString().split('T')[0],
             paiementtype: 6,
             fk_typepayment: 6,
-            chid: '',
-            num_payment: '',
+            chid: "",
+            num_payment: "",
         };
 
         return {
