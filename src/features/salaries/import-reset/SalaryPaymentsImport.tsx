@@ -4,7 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { salaryPaymentsService } from '../salaryPayments';
 import type { SalaryPaymentsInterface } from '../salaryPayments';
-// import { usePurgeAllUsers } from '@features/users/useUser';
+import { usePurgeAllSalary } from '../useSalary';
+import { usePurgeAllSalaryPayments } from '../payments/usePayments';
 
 interface SalaryPaymentsImportProps {
     parsedSalaryPayments: SalaryPaymentsInterface[];
@@ -24,7 +25,8 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
     onSingleImportTrigger,
 }) => {
     const [loading, setLoading] = useState(false);
-    // const { mutateAsync: purgeUsers, isPending: isUsersPurging } = usePurgeAllUsers();
+    const { mutateAsync: purgeSalaries, isPending: isSalariesPurging } = usePurgeAllSalary();
+    const { mutateAsync: purgeSalaryPayments, isPending: isSalaryPaymentsPurging } = usePurgeAllSalaryPayments();
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -77,25 +79,26 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
     };
 
     // TODO: add function handle purge users
-    // const handlePurgeUsers = async () => {
-    //     try {
-    //         const confirmFirst = window.confirm(
-    //             "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT tous les users importés de Dolibarr ?"
-    //         );
+    const handlePurgeSalaryPayments = async () => {
+        try {
+            const confirmFirst = window.confirm(
+                "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT tous les salaires et leurs paiments importés de Dolibarr ?"
+            );
         
-    //         if (!confirmFirst) return;
+            if (!confirmFirst) return;
             
-    //         await purgeUsers()
+            await purgeSalaryPayments();
+            await purgeSalaries();
 
-    //         alert("User purges avec succes");
+            alert("User purges avec succes");
 
-    //         const fileInput = document.getElementById("user-csv-file") as HTMLInputElement;
-    //         if(fileInput) fileInput.value = "";
+            const fileInput = document.getElementById("user-csv-file") as HTMLInputElement;
+            if(fileInput) fileInput.value = "";
 
-    //     } catch (error: any) {
-    //         console.log("Erreur lors de la suppression individuel d'User: " + error.message);
-    //     }
-    // }
+        } catch (error: any) {
+            console.log("Erreur lors de la suppression individuel d'User: " + error.message);
+        }
+    }
 
     return (
         <Card className="w-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
@@ -185,8 +188,8 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
                     <Button
                         type="button"
                         variant="destructive"
-                        // onClick={handlePurgeUsers}
-                        // disabled={isUsersPurging || isProcessing}
+                        onClick={handlePurgeSalaryPayments}
+                        disabled={isSalariesPurging || isSalaryPaymentsPurging || isProcessing}
                         className="w-full h-8 text-[11px] font-semibold bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:text-red-400 dark:hover:bg-red-950/40 border border-transparent"
                     >
                         Purger les états locaux Utilisateurs

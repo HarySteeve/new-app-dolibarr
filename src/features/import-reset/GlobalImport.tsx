@@ -12,6 +12,8 @@ import { useCreateUser } from '@features/users/useUser';
 import { usePurgeAllUsers } from '@features/users/useUser';
 
 import { useCreateSalaryPayments } from '../salaries/useSalaryPayments';
+import { usePurgeAllSalary } from '../salaries/useSalary';
+import { usePurgeAllSalaryPayments } from '../salaries/payments/usePayments';
 
 // Types
 import type { UserParsed } from '@features/users/UserType';
@@ -43,6 +45,8 @@ export const GlobalImport: React.FC = () => {
     const { mutateAsync: triggerPurgeAllUsers, isPending: isUserPurging } = usePurgeAllUsers();
 
     const { mutateAsync: triggerSalaryPaymentsImport } = useCreateSalaryPayments();
+    const { mutateAsync: triggerPurgeAllSalaries, isPending: isSalariesPurging } = usePurgeAllSalary();
+    const { mutateAsync: triggerPurgeAllSalaryPayments, isPending: isSalaryPaymentsPurging } = usePurgeAllSalaryPayments();
 
     const isAnyResetting = isUserPurging;
 
@@ -162,7 +166,7 @@ export const GlobalImport: React.FC = () => {
     };
 
     const handleGlobalReset = async () => {
-        if (!window.confirm("Êtes-vous sûr de vouloir purger l'ensemble des utilisateurs importés dans Dolibarr ? Cette action est irréversible.")) {
+        if (!window.confirm("Êtes-vous sûr de vouloir purger l'ensemble des utilisateurs, Payments salaires, salaires importés dans Dolibarr ? Cette action est irréversible.")) {
             return;
         }
 
@@ -170,6 +174,9 @@ export const GlobalImport: React.FC = () => {
 
         try {
             await triggerPurgeAllUsers();
+
+            await triggerPurgeAllSalaryPayments();
+            await triggerPurgeAllSalaries();
             handleClearInterfaceStates();
             addLog("Purge terminée avec succès. Base de données Dolibarr nettoyée.", "success");
             
