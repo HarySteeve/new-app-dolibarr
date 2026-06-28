@@ -1,6 +1,5 @@
 export interface Payments {
     id?: number,
-    ref_ext: number,
     fk_salary: number,
     amount?: number,
     amounts?: Record<number, number>,

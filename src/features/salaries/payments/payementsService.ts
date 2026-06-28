@@ -8,7 +8,6 @@ class PaymentsService {
     private mapToPayments(rawData: any): Payments {
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
-            ref_ext: Number(rawData.ref_ext || 0),
             fk_salary: Number(rawData.fk_salary || rawData.fk_salaries || 0),
             amount: rawData.amount ? parseFloat(rawData.amount) : 0,
             amounts: rawData.amounts || {},
@@ -111,6 +110,52 @@ class PaymentsService {
         if (!response.success) {
             throw new Error(`[Delete Payments Error ID ${id}]: ` + response.error);
         }
+    }
+
+    parsedToPayments(payload: Partial<Payments>): Payments {
+        const fkSalary = payload.fk_salary || 0;
+
+        const defaultPayments: Payments = {
+            fk_salary: fkSalary,
+            amounts: fkSalary? {[fkSalary]: 0} : {},
+            datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
+            datepaye: new Date().toISOString().split('T')[0],
+            fk_account: 2,
+            bank_account: 2,
+            accountid: 2,
+            datev: new Date().toISOString().split('T')[0],
+            paimenttype: 6,
+            fk_typepayment: 6,
+            chid: '',
+            num_payment: '',
+        };
+
+        return {
+            ...defaultPayments,
+            ...payload,
+            fk_salary: fkSalary
+        }
+    }
+
+    async purgeAllSalaryPayments(): Promise<void> {
+        const allSalaries = await salaryService.getSalaries();
+
+        if(allSalaries.length === 0) {
+            throw new Error("[Purge Salary Payements Error]: aucuns salaires trouves");
+        }
+
+        let deletedCount = 0;
+        for(const salary of allSalaries) {
+            const response = await apiFetchDelete(`/salaries/${salary.id}/payments`)
+
+            if(!response.success) {
+                console.error(`Impossible de supprimer le salaire ID ${salary.id}: ${response.error}`);
+            } else {
+                deletedCount++;
+            }
+        }
+
+        console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allSalaries.length} /salaries/id/payments.`);
     }
 }
 
