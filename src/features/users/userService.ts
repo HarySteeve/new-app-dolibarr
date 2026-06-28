@@ -57,9 +57,14 @@ class UserService {
     }
 
     async getUserByRefEmployee(ref: number): Promise<User | null> {
-
+        // 1. On respecte la syntaxe exacte demandée par le Swagger de Dolibarr
         const sqlFilters = `(t.ref_employee:=:${ref})`;
-        const response = await apiFetchGet<User[]>(`/users/${sqlFilters}`);
+        
+        // 2. On l'encode à 100% pour masquer les caractères ( ) : = aux yeux du pare-feu
+        const encodedFilters = encodeURIComponent(sqlFilters);
+
+        // 3. On l'envoie sous forme de Query Parameter (?sqlfilters=...)
+        const response = await apiFetchGet<User[]>(`/users?sqlfilters=${encodedFilters}`);
 
         if(!response.success || !response.data) {
             throw new Error(response.error);

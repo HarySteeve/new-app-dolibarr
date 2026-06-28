@@ -30,7 +30,7 @@ class SalaryService {
     }
 
     async getSalaries(): Promise<Salary[]> {
-        const response = await apiFetchGet<any[]>(`salaries`);
+        const response = await apiFetchGet<any[]>(`/salaries`);
 
         if(!response.success || !response.data) {
             throw new Error("[Get salaries error]: " + response.error);
@@ -107,7 +107,7 @@ class SalaryService {
             throw new Error(`Le salaire avec la ref_ext ${refExt} n'existe pas`);
         }
 
-        const response = await apiFetchDelete(`salaries/${salary.id}`);
+        const response = await apiFetchDelete(`/salaries/${salary.id}`);
 
         if(!response.success) {
             throw new Error("[Delete Salary Error]: " + response.error);
