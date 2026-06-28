@@ -67,11 +67,15 @@ class SalaryPayments {
 
             try {
                 const exisitingUser = await userService.getUserByRefEmployee(refEmploye);
-                if(exisitingUser && exisitingUser.id) {
+            
+                if (exisitingUser && exisitingUser.id) {
                     fkUser = exisitingUser.id;
+                } else {
+                    throw new Error(`L'employé n'existe pas dans le système Dolibarr.`);
                 }
-            } catch (error) {
-                console.error(`[Users]: Impossible de récupérer l'user pour ref_employee ${refEmploye}`, error);
+            } catch (error: any) {
+                // Ce catch intercepte maintenant à la fois les crashs réseaux ET ton throw manuel ci-dessus
+                throw new Error(`[Users]: Impossible de traiter la ligne. Ref_employee: ${refEmploye}. Cause: ${error.message}`);
             }
 
             // --- 3. Construction de l'objet Salary ---
@@ -102,11 +106,11 @@ class SalaryPayments {
                     }
 
                     const paymentItem = paymentsService.parsedToPayments({
-                        fk_salary: fkSalary || 0,
+                        fk_salary: 0,
                         datep: formattedDatep,
                         datepaye: formattedDatep,
                         datev: formattedDatep,
-                        amounts: fkSalary ? { [fkSalary]: rawAmount } : {}
+                        amounts: { 0: rawAmount },
                     });
 
                     parsedPayments.push(paymentItem);
@@ -120,6 +124,38 @@ class SalaryPayments {
         }
 
         return results;
+    }
+
+    async createSalaryPayments(payload: SalaryPaymentsInterface): Promise<SalaryPaymentsInterface> {
+        const paymentsCreated: Payments[] = [];
+        try {
+            const salaryCreated = await salaryService.createSalary(payload.salary)
+
+            if(!salaryCreated || !salaryCreated.id) {
+                throw new Error("L'API Dolibarr n'a pas retourné d'ID pour le salaire créé.");
+            }
+
+            const newSalaryId = salaryCreated.id;
+
+            for(const payments of payload.payments) {
+                const rowAmounts = payments.amounts?.[0] || 0;
+
+                const created = await paymentsService.createPayment({
+                    ...payments,
+                    amounts: { [newSalaryId]: rowAmounts },
+                    fk_salary: newSalaryId
+                });
+
+                paymentsCreated.push(created);
+            }
+
+            return {
+                salary: salaryCreated,
+                payments: paymentsCreated,
+            }
+        } catch (error) {
+            throw new Error(`[createSalaryPayments Failed]: ${error instanceof Error ? error.message : error}`);
+        }
     }
 }
 

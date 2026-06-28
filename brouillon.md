@@ -72,3 +72,29 @@ createUsersModel
   "weeklyhours": 50,
   "pass": "hImsghv2pqC0"
 }
+
+payload pour salary:
+fk_user,
+label,
+datesp,
+dateep,
+amount,
+note_private?
+type_payment?
+type_payment_code?
+
+payload pour salaryPayments
+fk_salary,
+type_code?,
+fk_typepayment?,
+paiementtype?,
+fk_account?,
+accountid?,
+bank_account?,
+type_label?,
+datep,
+datepayed,
+datev
+amounts: {
+    [createdSalary]
+}
