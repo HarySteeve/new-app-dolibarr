@@ -5,7 +5,7 @@ import { dateUtils } from "@/utils/dateUtils";
 
 class PaymentsService {
     // Méthode utilitaire pour mapper les données brutes de Dolibarr vers ton interface Payments
-    private mapToPayments(rawData: any): Payments {
+    mapToPayments(rawData: any): Payments {
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
             fk_salary: Number(rawData.fk_salary || rawData.fk_salaries || 0),
@@ -36,6 +36,7 @@ class PaymentsService {
         }
     }
 
+    // TODO: mila afaka modifiena ho 1 ilay "paye" ao amin'ny salary
     async getAmountToPaid(fkSalary: number, amount: number): Promise<number> {
         // Attention : Vérifie bien que getSalaryById existe dans ton salaryService
         const salary = await salaryService.getSalaryById(fkSalary);
