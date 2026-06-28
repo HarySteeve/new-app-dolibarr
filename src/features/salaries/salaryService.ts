@@ -65,11 +65,17 @@ class SalaryService {
         }
     }
 
-    async updateSalary(refExt: number, newValues: Partial<Salary>): Promise<Salary> {
-        const salary = await this.getSalaryByRefExt(refExt);
+    async updateSalary(idOrRefExt: number, newValues: Partial<Salary>): Promise<Salary> {
+        let salary: Salary | null = null;
+
+        salary = await this.getSalaryById(idOrRefExt).catch(() => null);
+
+        if(!salary) {
+            salary = await this.getSalaryByRefExt(idOrRefExt);
+        }
 
         if (!salary) {
-            throw new Error(`Le salaire avec la ref_ext ${refExt} n'existe pas`);
+            throw new Error(`Le salaire avec l'identifiant ou la ref_ext "${idOrRefExt}" n'existe pas`);
         }
 
         // On prépare l'objet partiel destiné à Dolibarr en convertissant les types si présents

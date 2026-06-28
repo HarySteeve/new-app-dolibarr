@@ -44,8 +44,19 @@ class PaymentsService {
 
         const currentPaid = await this.getCurrentPaid(fkSalary);
         const toPaid = salary.amount - currentPaid;
+
+        let montant = 0.0;
+
+        if (toPaid > amount) {
+            montant = amount
+        } else {
+            montant = toPaid;
+
+            const updatedSalary = await salaryService.updateSalary(fkSalary, {paye: true});
+            console.log(`Le salaire ${updatedSalary.id} est désormais marqué comme payé.`);
+        }
         
-        return toPaid >= amount ? amount : toPaid;
+        return montant;
     }
 
     // 1. Create Payments
