@@ -4,9 +4,10 @@ import { dateUtils } from "@/utils/dateUtils";
 
 class SalaryService {
     mapToSalary(rawData: any): Salary {
+        const refExtFromExtra = rawData.array_options?.options_ref_externe;
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
-            ref_ext: Number(rawData.ref_ext || rawData.ref || 0),
+            ref_ext: refExtFromExtra? refExtFromExtra : 0,
             fk_user: Number(rawData.fk_user),
             // Dolibarr renvoie des secondes. On multiplie par 1000 pour les millisecondes JS
             datesp: rawData.datesp ? dateUtils.formatTimestampToYYYYMMDD(rawData.datesp) : "",
@@ -37,12 +38,15 @@ class SalaryService {
             throw new Error("[Get salaries error]: " + response.error);
         }
 
-        return response.data.map((salaryBrut) => {return this.mapToSalary(salaryBrut    )});
+        return response.data.map((salaryBrut) => {return this.mapToSalary(salaryBrut)});
     }
 
     async getSalaryByRefExt(refExt: number): Promise<Salary | null> {
         try {
             const allSalaries = await this.getSalaries();
+            for(const sal of allSalaries) {
+                console.log("REF-EXT: " + sal.ref_ext);
+            }
 
             const salary = allSalaries.find(salaryBrut => salaryBrut.ref_ext === refExt);
 
