@@ -61,7 +61,7 @@ class PaymentsService {
 
     // 1. Create Payments
     async createPayment(payload: Payments): Promise<Payments> {
-        const amount = payload.amount !== undefined ? payload.amount : 0.0;
+        const amount = Number(payload.amounts?.[payload.fk_salary]);
         const amountToPaid = await this.getAmountToPaid(payload.fk_salary, amount);
         
         const payloadPayment: Payments = {
