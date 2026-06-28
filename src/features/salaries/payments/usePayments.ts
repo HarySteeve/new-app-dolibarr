@@ -2,83 +2,77 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Payments } from "./PaymentsType";
 import { paymentsService } from "./payementsService";
 
-const PAYMENTS_KEY = ["Payments"];
+// Clé de cache partagée pour React Query
+export const PAYMENTS_KEY = ["Payments"] as const;
 
-export const usePayments = () => {
+// 1. Récupérer TOUS les paiements
+export const useGetPayments = () => {
+    return useQuery<Payments[], Error>({
+        queryKey: PAYMENTS_KEY,
+        queryFn: () => paymentsService.getPayments(),
+    });
+};
+
+// 2. Récupérer les paiements associés à un ID de salaire spécifique
+export const useGetPaymentsBySalary = (idSalary: number) => {
+    return useQuery<Payments[], Error>({
+        queryKey: [...PAYMENTS_KEY, "salary", idSalary],
+        queryFn: () => paymentsService.getPaymentsBySalary(idSalary),
+        enabled: !!idSalary, // Ne s'exécute que si l'ID est valide
+    });
+};
+
+// 3. Créer un paiement
+export const useCreatePayment = () => {
     const queryClient = useQueryClient();
 
-    // Récupérer TOUS les paiements
-    const useGetPayments = () => {
-        return useQuery({
-            queryKey: PAYMENTS_KEY,
-            queryFn: () => paymentsService.getPayments(),
-        });
-    };
+    return useMutation<Payments, Error, Payments>({
+        mutationFn: (payload) => paymentsService.createPayment(payload),
+        onSuccess: (newPayment) => {
+            // Invalide la liste globale des paiements
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+            // Invalide aussi la liste spécifique du salaire concerné
+            queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", newPayment.fk_salary] });
+        },
+    });
+};
 
-    // Récupérer les paiements associés à un ID de salaire spécifique
-    const useGetPaymentsBySalary = (idSalary: number) => {
-        return useQuery({
-            queryKey: [...PAYMENTS_KEY, "salary", idSalary],
-            queryFn: () => paymentsService.getPaymentsBySalary(idSalary),
-            enabled: !!idSalary, // Ne s'exécute que si l'ID est valide
-        });
-    };
+// 4. Mettre à jour un paiement
+export const useUpdatePayment = () => {
+    const queryClient = useQueryClient();
 
-    // 1. Créer un paiement
-    const useCreatePayment = () => {
-        return useMutation<Payments, Error, Payments>({
-            mutationFn: (payload) => paymentsService.createPayment(payload),
-            onSuccess: (newPayment) => {
-                // Invalide la liste globale des paiements
-                queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
-                // Invalide aussi la liste spécifique du salaire concerné
-                queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", newPayment.fk_salary] });
-            },
-        });
-    };
+    return useMutation<Payments, Error, { id: number; newValues: Partial<Payments> }>({
+        mutationFn: ({ id, newValues }) => paymentsService.updatePayments(id, newValues),
+        onSuccess: (updatedPayment) => {
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+            queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", updatedPayment.fk_salary] });
+        },
+    });
+};
 
-    // 2. Mettre à jour un paiement
-    const useUpdatePayment = () => {
-        return useMutation<Payments, Error, { id: number; newValues: Partial<Payments> }>({
-            mutationFn: ({ id, newValues }) => paymentsService.updatePayments(id, newValues),
-            onSuccess: (updatedPayment) => {
-                queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
-                queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", updatedPayment.fk_salary] });
-            },
-        });
-    };
+// 5. Supprimer un paiement par son ID
+export const useDeletePayment = () => {
+    const queryClient = useQueryClient();
 
-    // 3. Supprimer un paiement par son ID
-    const useDeletePayment = () => {
-        const queryClient = useQueryClient();
+    return useMutation<void, Error, { id: number; fkSalary: number }>({
+        // On demande fkSalary en paramètre pour pouvoir vider précisément le cache du salaire lié
+        mutationFn: ({ id }) => paymentsService.deleteSalaryPayments(id),
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+            queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", variables.fkSalary] });
+        },
+    });
+};
 
-        return useMutation<void, Error, { id: number; fkSalary: number }>({
-            // On demande fkSalary en paramètre pour pouvoir vider précisément le cache du salaire lié
-            mutationFn: ({ id }) => paymentsService.deleteSalaryPayments(id),
-            onSuccess: (_, variables) => {
-                queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
-                queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", variables.fkSalary] });
-            },
-        });
-    };
+// 6. Purger tous les paiements
+export const usePurgeAllSalaryPayments = () => {
+    const queryClient = useQueryClient();
 
-    // 4. Purger tous les paiements (Utile pour les phases de test ou de reset de base de données)
-    const usePurgeAllSalaryPayments = () => {
-        return useMutation<void, Error, void>({
-            mutationFn: () => paymentsService.purgeAllSalaryPayments(),
-            onSuccess: () => {
-                // Réinitialise complètement tout l'historique mis en cache
-                queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
-            },
-        });
-    };
-
-    return {
-        useGetPayments,
-        useGetPaymentsBySalary,
-        useCreatePayment,
-        useUpdatePayment,
-        useDeletePayment,
-        usePurgeAllSalaryPayments
-    };
-}
+    return useMutation<void, Error, void>({
+        mutationFn: () => paymentsService.purgeAllSalaryPayments(),
+        onSuccess: () => {
+            // Réinitialise complètement tout l'historique mis en cache
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+        },
+    });
+};
