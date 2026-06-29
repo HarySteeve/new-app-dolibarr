@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AdminLayout from "@/components/AdminLayout";
 import { GlobalImport } from "@/features/import-reset/GlobalImport";
 import ListUsers from "@/features/users/crud/ListUsers";
+import ListSalaries from "@/features/salaries/crud/ListSalaries";
 
 const AppRouter = () => {
   return (
@@ -17,6 +18,7 @@ const AppRouter = () => {
             <Route path="/" element={<AdminLayout />}>
                 <Route path="/admin/import" element={<GlobalImport />} />
                 <Route path="/users" element={<ListUsers />} />
+                <Route path="/salaries" element={<ListSalaries />} />
             </Route>
         </Routes>
     </BrowserRouter>
