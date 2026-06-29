@@ -48,7 +48,7 @@ export const GlobalImport: React.FC = () => {
     const { mutateAsync: triggerPurgeAllSalaries, isPending: isSalariesPurging } = usePurgeAllSalary();
     const { mutateAsync: triggerPurgeAllSalaryPayments, isPending: isSalaryPaymentsPurging } = usePurgeAllSalaryPayments();
 
-    const isAnyResetting = isUserPurging;
+    const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging;
 
     const addLog = (message: string, type: 'info' | 'success' | 'warning' | 'error' = 'info') => {
         const now = new Date().toLocaleTimeString();
