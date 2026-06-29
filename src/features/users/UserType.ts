@@ -30,3 +30,12 @@ export interface UserCsv {
     mdp: string,
     heure_travail_semaine: string,
 }
+
+export interface userSearchCriteria {
+    ref_employee?: number,
+    lastname?: string,
+    gender?: string,
+    login?: string,
+    weeklyhours_min?: number,
+    weeklyhours_max?: number,
+}
