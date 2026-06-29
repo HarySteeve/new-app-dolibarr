@@ -1,6 +1,7 @@
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
 import type { Salary } from "./SalaryType";
 import { dateUtils } from "@/utils/dateUtils";
+import { userService } from "../users/userService";
 
 class SalaryService {
     mapToSalary(rawData: any): Salary {
@@ -20,7 +21,9 @@ class SalaryService {
     }
 
     async createSalary(payload: Salary): Promise<Salary> {
-        const response = await apiFetchPost<number>(`/salaries`, payload);
+        const user = await userService.getUserByRefEmployee(payload.fk_user);
+        const finalPayload = {...payload, fk_user: user?.id};
+        const response = await apiFetchPost<number>(`/salaries`, finalPayload);
 
         if(!response.success || !response.data) {
             throw new Error("[Create salary error]: " + response.error);

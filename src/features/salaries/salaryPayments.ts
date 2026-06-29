@@ -54,7 +54,7 @@ class SalaryPayments {
                             // Ajoute ce log temporaire pour voir la structure exacte du texte brut :
                             console.log(`Contenu brut de paiementRaw pour ref ${refSalaire} :`, paiementRaw);
                             let fkSalary: number | undefined = undefined;
-                            let fkUser: number | undefined = undefined;
+                            // let fkUser: number | undefined = undefined;
                             
                             try {
                                 const existingSalary = await salaryService.getSalaryByRefExt(refSalaire);
@@ -65,21 +65,21 @@ class SalaryPayments {
                                 console.error(`[SalaryPayments]: Impossible de récupérer le salaire pour ref_ext ${refSalaire}`, error);
                             }
 
-                            try {
-                                const exisitingUser = await userService.getUserByRefEmployee(refEmploye);
+                            // try {
+                            //     const exisitingUser = await userService.getUserByRefEmployee(refEmploye);
                             
-                                if (exisitingUser && exisitingUser.id) {
-                                    fkUser = exisitingUser.id;
-                                } else {
-                                    throw new Error(`L'employé n'existe pas dans le système Dolibarr.`);
-                                }
-                            } catch (error: any) {
-                                throw new Error(`[Users]: Impossible de traiter la ligne. Ref_employee: ${refEmploye}. Cause: ${error.message}`);
-                            }
+                            //     if (exisitingUser && exisitingUser.id) {
+                            //         fkUser = exisitingUser.id;
+                            //     } else {
+                            //         throw new Error(`L'employé n'existe pas dans le système Dolibarr.`);
+                            //     }
+                            // } catch (error: any) {
+                            //     throw new Error(`[Users]: Impossible de traiter la ligne. Ref_employee: ${refEmploye}. Cause: ${error.message}`);
+                            // }
 
                             const rawSalaryPayload: Partial<Salary> = {
                                 ref_ext: refSalaire,
-                                fk_user: fkUser,
+                                fk_user: refEmploye,
                                 datesp: dateDebut,
                                 dateep: dateFin,
                                 amount: montant,
