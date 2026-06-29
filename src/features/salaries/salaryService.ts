@@ -77,7 +77,7 @@ class SalaryService {
 
             return salary || null
         } catch (error) {
-            console.error(`[SalaryService]: Impossible de récupérer le salaire pour ref_ext ${id}`, error);
+            console.error(`[SalaryService]: Impossible de récupérer le salaire pour l'id ${id}`, error);
             return null;    
         }
     }

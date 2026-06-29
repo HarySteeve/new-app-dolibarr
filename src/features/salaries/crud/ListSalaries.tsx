@@ -21,10 +21,15 @@ import { useState } from "react";
 import type { Salary } from "../SalaryType";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import type { Payments } from "../payments/PaymentsType";
+import { paymentsService } from "../payments/payementsService";
+import { useCreatePayment } from "../payments/usePayments";
 
 export default function ListSalaries() {
     const navigate = useNavigate();
     const { data: salaries } = useGetSalaries();
+
+    const { mutate: createPayments } = useCreatePayment();
 
     const [formDataDialog, SetFormDataDialog] = useState({
         amounts: "",
@@ -39,8 +44,54 @@ export default function ListSalaries() {
         setIsDialogPaymentsOpen(true);
     }
 
-    const handleSubmit = () => {
+    const clearFormDataDialog = () => {
+        SetFormDataDialog({
+            amounts: "",
+            date_payments: "",
+        });
+    }
 
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const minimalPayloads: Partial<Payments> = {
+            fk_salary: 0,
+            amounts: {0: "0"},
+            datep: "",
+            datepaye: "",
+            datev: "",
+        }
+
+        if(!selectedSalary || selectedSalary.id === undefined) {
+            console.error("Aucun salaire sélectionné ou ID manquant");
+            return;
+        } 
+
+        minimalPayloads.fk_salary = selectedSalary.id;
+
+        if(formDataDialog.amounts) {
+            minimalPayloads.amounts = {
+                [selectedSalary.id]: formDataDialog.amounts
+            };
+            }
+        if(formDataDialog.date_payments) {
+            minimalPayloads.datep = formDataDialog.date_payments;
+            minimalPayloads.datepaye = formDataDialog.date_payments;
+            minimalPayloads.datev = formDataDialog.date_payments;
+        }
+
+        const finalPayload = paymentsService.parsedToPayments(minimalPayloads);
+
+        createPayments(finalPayload, {
+            onSuccess: (data) => {
+                clearFormDataDialog();
+
+                console.log("Salaire créé avec succès dans Dolibarr :", data);
+            },
+            onError: (error) => {
+                // L'erreur lancée par votre "throw new Error" arrivera directement ici
+                console.error("L'enregistrement a échoué :", error.message);
+            }
+        });
     }
 
     return (

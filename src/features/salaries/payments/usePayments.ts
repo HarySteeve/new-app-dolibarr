@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Payments } from "./PaymentsType";
 import { paymentsService } from "./payementsService";
+import { SALARIES_KEY } from "../useSalary";
 
 // Clé de cache partagée pour React Query
 export const PAYMENTS_KEY = ["Payments"] as const;
@@ -29,6 +30,7 @@ export const useCreatePayment = () => {
     return useMutation<Payments, Error, Payments>({
         mutationFn: (payload) => paymentsService.createPayment(payload),
         onSuccess: (newPayment) => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY})
             // Invalide la liste globale des paiements
             queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
             // Invalide aussi la liste spécifique du salaire concerné
@@ -44,6 +46,7 @@ export const useUpdatePayment = () => {
     return useMutation<Payments, Error, { id: number; newValues: Partial<Payments> }>({
         mutationFn: ({ id, newValues }) => paymentsService.updatePayments(id, newValues),
         onSuccess: (updatedPayment) => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY});
             queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
             queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", updatedPayment.fk_salary] });
         },
@@ -58,6 +61,7 @@ export const useDeletePayment = () => {
         // On demande fkSalary en paramètre pour pouvoir vider précisément le cache du salaire lié
         mutationFn: ({ id }) => paymentsService.deleteSalaryPayments(id),
         onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY});
             queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
             queryClient.invalidateQueries({ queryKey: [...PAYMENTS_KEY, "salary", variables.fkSalary] });
         },
