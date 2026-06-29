@@ -81,7 +81,7 @@ export default function ListSalaries() {
                                         <TableCell>{row.datesp}</TableCell>
                                         <TableCell>{row.dateep}</TableCell>
                                         <TableCell>{row.amount}</TableCell>
-                                        <TableCell>{row.paye}</TableCell>
+                                        <TableCell>{row.paye? "paye" : "non paye"}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">
