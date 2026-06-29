@@ -32,6 +32,7 @@ export interface UserCsv {
 }
 
 export interface UserSearchCriteria {
+    id?: number,
     ref_employee?: number,
     lastname?: string,
     gender?: string,

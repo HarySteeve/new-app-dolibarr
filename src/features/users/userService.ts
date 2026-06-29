@@ -50,6 +50,9 @@ class UserService {
 
         if(criteria && Object.keys(criteria).length > 0) {
             const sqlFilters: string[] = [];
+            if(criteria.id !== undefined) {
+                sqlFilters.push(`t.id:=:${criteria.id}`);
+            }
             if(criteria.ref_employee !== undefined) {
                 sqlFilters.push(`(t.ref_employee:=:${criteria.ref_employee})`);
             }

@@ -2,6 +2,7 @@ export interface Salary {
     id?: number,
     ref_ext: number,
     fk_user: number,
+    user_login?: string,
     datesp: string,
     dateep: string,
     amount: number,
