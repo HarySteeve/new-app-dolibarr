@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import AdminLayout from "@/components/AdminLayout";
 import { GlobalImport } from "@/features/import-reset/GlobalImport";
+import ListUsers from "@/features/users/crud/ListUsers";
 
 const AppRouter = () => {
   return (
@@ -15,6 +16,7 @@ const AppRouter = () => {
             {/* Écrans sécurisés : Encapsulés sous le cadre GLPI Layout */}
             <Route path="/" element={<AdminLayout />}>
                 <Route path="/admin/import" element={<GlobalImport />} />
+                <Route path="/users" element={<ListUsers />} />
             </Route>
         </Routes>
     </BrowserRouter>

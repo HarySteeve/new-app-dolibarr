@@ -13,6 +13,7 @@ export default function AdminLayout() {
     
     const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
         imports: false,
+        users: false,
     });
 
     const userInitials = "AD";
@@ -76,6 +77,34 @@ export default function AdminLayout() {
                                             }`}
                                         >
                                             Import general
+                                        </Button>
+                                        </Link>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                        {/* MENU : USERS */}
+                        <div className="flex flex-col gap-1">
+                            <Button
+                                variant="ghost"
+                                onClick={() => toggleMenu("users")}
+                                className="w-full justify-between hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-xs font-semibold uppercase tracking-wider text-muted-foreground px-3 py-2 h-auto"
+                            >
+                                <span>Users</span>
+                                <span className={`transition-transform text-[10px] ${openMenus.users ? "rotate-90" : ""}`}>▶</span>
+                            </Button>
+                        
+                            {openMenus.users && (
+                                <div className="flex flex-col gap-1 pl-2 border-l border-sidebar-border ml-3 mt-1">
+                                    {currentView === "back" && (
+                                        <Link to="/users" className="w-full">
+                                        <Button
+                                            variant={isActive("/users") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/users") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Liste Users
                                         </Button>
                                         </Link>
                                     )}
