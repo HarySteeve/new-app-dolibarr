@@ -25,7 +25,12 @@ class SalaryService {
 
     async createSalary(payload: Salary): Promise<Salary> {
         const user = await userService.getUserByRefEmployee(payload.fk_user);
-        const finalPayload = {...payload, fk_user: user?.id};
+        let refExt = payload.ref_ext;
+        if(payload.ref_ext === 0) {
+            const salaries = await this.getSalaries();
+            refExt = salaries[salaries.length - 1].ref_ext + 1;
+        }
+        const finalPayload = {...payload, fk_user: user?.id, array_options: {"options_ref_externe": refExt}};
         const response = await apiFetchPost<number>(`/salaries`, finalPayload);
 
         if(!response.success || !response.data) {
