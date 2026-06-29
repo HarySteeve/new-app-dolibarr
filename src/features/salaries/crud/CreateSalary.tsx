@@ -171,7 +171,7 @@ export default function CreateSalary() {
 
                     {/* Actions */}
                     <div className="flex justify-end gap-2">
-                        <Button type="button" variant="outline">
+                        <Button type="button" variant="outline" onClick={() => navigate(-1)}>
                             Annuler
                         </Button>
                         <Button type="submit">

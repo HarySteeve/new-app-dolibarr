@@ -125,7 +125,7 @@ export default function AdminLayout() {
                         
                             {openMenus.salaires && (
                                 <div className="flex flex-col gap-1 pl-2 border-l border-sidebar-border ml-3 mt-1">
-                                    {currentView === "back" && (
+                                    {/* {currentView === "back" && (
                                         <Link to="/salaries/create" className="w-full">
                                         <Button
                                             variant={isActive("/salaries/create") ? "secondary" : "ghost"}
@@ -136,7 +136,7 @@ export default function AdminLayout() {
                                             Creation Salaire
                                         </Button>
                                         </Link>
-                                    )}
+                                    )} */}
                                     {currentView === "back" && (
                                         <Link to="/salaries" className="w-full">
                                         <Button
