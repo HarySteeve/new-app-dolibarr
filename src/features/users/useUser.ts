@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { User, UserParsed } from "./UserType";
+import type { User, UserParsed, UserSearchCriteria } from "./UserType";
 import { userService } from "./userService";
 
-export const useGetUsers = () => {
+export const useGetUsers = (criteria?: UserSearchCriteria) => {
     return useQuery<User[], Error>({
-        queryKey: ['users'],
-        queryFn: () => userService.getUsers(),
+        queryKey: ['users', criteria],
+        queryFn: () => userService.getUsers(criteria),
     });
 };
 

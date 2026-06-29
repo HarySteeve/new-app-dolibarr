@@ -16,29 +16,50 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useGetUsers } from "../useUser";
+import { useState } from "react";
+import type { UserSearchCriteria } from "../UserType";
 
 export default function ListUsers() {
-    const {data: users} = useGetUsers();
-    // const [search, setSearch] = useState("");
-    // const [status, setStatus] = useState("all");
+    // 1. États pour stocker la saisie en direct des composants (Inputs et Selects)
+    const [inputRef, setInputRef] = useState("");
+    const [inputLastname, setInputLastname] = useState("");
+    const [inputGender, setInputGender] = useState("all"); // "all" gère l'option par défaut du Select
+    const [inputLogin, setInputLogin] = useState("");
+    const [inputHoursMin, setInputHoursMin] = useState("");
+    const [inputHoursMax, setInputHoursMax] = useState("");
 
-    // const filteredRows = useMemo(() => {
-    //     return mockRows.filter((row) => {
-    //         const matchesSearch =
-    //             row.name.toLowerCase().includes(search.toLowerCase()) ||
-    //             row.category.toLowerCase().includes(search.toLowerCase());
+    // 2. État "validé" qui correspond strictement à l'interface userSearchCriteria
+    // Cet état est passé directement à votre hook personnalisé useGetUsers(activeFilters)
+    const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
 
-    //         const matchesStatus =
-    //             status === "all" || row.status.toLowerCase() === status.toLowerCase();
+    // 3. Gestionnaire de soumission de la recherche
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault(); // Empêche le rechargement de la page si intégré dans un <form>
+        
+        setActiveFilters({
+        ref_employee: inputRef ? Number(inputRef) : undefined,
+        lastname: inputLastname || undefined,
+        gender: inputGender === "all" ? undefined : inputGender,
+        login: inputLogin || undefined,
+        weeklyhours_min: inputHoursMin ? Number(inputHoursMin) : undefined,
+        weeklyhours_max: inputHoursMax ? Number(inputHoursMax) : undefined,
+        });
+    };
 
-    //         return matchesSearch && matchesStatus;
-    //     });
-    // }, [search, status]);
+    // 4. Réinitialisation complète des filtres
+    const resetFilters = () => {
+        setInputRef("");
+        setInputLastname("");
+        setInputGender("all");
+        setInputLogin("");
+        setInputHoursMin("");
+        setInputHoursMax("");
+        
+        setActiveFilters({});
+    };
 
-    // const resetFilters = () => {
-    //     setSearch("");
-    //     setStatus("all");
-    // };
+    const {data: users} = useGetUsers(activeFilters);
+
 
     return (
         <div className="flex flex-col gap-6">
@@ -58,44 +79,84 @@ export default function ListUsers() {
             </div>
 
             {/* Bloc filtres */}
-            {/* <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
+            <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-base font-medium">Filtres</h2>
+                    <h2 className="text-base font-medium">Filtres de recherche</h2>
                     <p className="text-sm text-muted-foreground">
-                        Filtrer les éléments affichés dans le tableau.
+                        Ajustez les critères ci-dessous pour filtrer les utilisateurs.
                     </p>
                 </div>
 
-                <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                    <Input
-                        placeholder="Rechercher par nom ou catégorie..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="md:max-w-sm"
-                    />
+                {/* Formulaire pour pouvoir déclencher handleSearch à la touche "Entrée" */}
+                <form onSubmit={handleSearch} className="space-y-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+                        {/* Réf Employé */}
+                        <Input
+                            type="number"
+                            placeholder="Réf. Employé"
+                            value={inputRef}
+                            onChange={(e) => setInputRef(e.target.value)}
+                            className="w-full"
+                        />
 
-                    <Select value={status} onValueChange={setStatus}>
-                        <SelectTrigger className="w-full md:w-[220px]">
-                            <SelectValue placeholder="Choisir un statut" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Tous les statuts</SelectItem>
-                            <SelectItem value="actif">Actif</SelectItem>
-                            <SelectItem value="en attente">En attente</SelectItem>
-                            <SelectItem value="inactif">Inactif</SelectItem>
-                        </SelectContent>
-                    </Select>
+                        {/* Identifiant / Login */}
+                        <Input
+                            placeholder="Identifiant"
+                            value={inputLogin}
+                            onChange={(e) => setInputLogin(e.target.value)}
+                            className="w-full"
+                        />
 
-                    <div className="flex gap-2 md:ml-auto">
-                        <Button variant="outline" onClick={resetFilters}>
+                        {/* Nom */}
+                        <Input
+                            placeholder="Nom"
+                            value={inputLastname}
+                            onChange={(e) => setInputLastname(e.target.value)}
+                            className="w-full"
+                        />
+
+                        {/* Genre */}
+                        <Select value={inputGender} onValueChange={setInputGender}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Genre" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Tous les genres</SelectItem>
+                                <SelectItem value="homme">Masculin</SelectItem>
+                                <SelectItem value="femme">Féminin</SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        {/* Heures Min */}
+                        <Input
+                            type="number"
+                            placeholder="Heures min."
+                            value={inputHoursMin}
+                            onChange={(e) => setInputHoursMin(e.target.value)}
+                            className="w-full"
+                        />
+
+                        {/* Heures Max */}
+                        <Input
+                            type="number"
+                            placeholder="Heures max."
+                            value={inputHoursMax}
+                            onChange={(e) => setInputHoursMax(e.target.value)}
+                            className="w-full"
+                        />
+                    </div>
+
+                    {/* Boutons d'action */}
+                    <div className="flex justify-end gap-2 pt-2 border-t">
+                        <Button type="button" variant="outline" onClick={resetFilters}>
                             Réinitialiser
                         </Button>
-                        <Button>
+                        <Button type="submit">
                             Appliquer
                         </Button>
                     </div>
-                </div>
-            </section> */}
+                </form>
+            </section>
 
             {/* Bloc tableau */}
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
