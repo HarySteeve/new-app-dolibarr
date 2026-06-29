@@ -16,10 +16,32 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useGetSalaries } from "../useSalary";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import type { Salary } from "../SalaryType";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export default function ListSalaries() {
-    const {data: salaries} = useGetSalaries();
+    const navigate = useNavigate();
+    const { data: salaries } = useGetSalaries();
 
+    const [formDataDialog, SetFormDataDialog] = useState({
+        amounts: "",
+        date_payments: "",
+    });
+    const [isDialogPaymentsOpen, setIsDialogPaymentsOpen] = useState<boolean>(false);
+    const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
+
+    const handleClickPayment = (salary: Salary) => {
+        setSelectedSalary(salary);
+
+        setIsDialogPaymentsOpen(true);
+    }
+
+    const handleSubmit = () => {
+
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -32,8 +54,8 @@ export default function ListSalaries() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Button>
-                        Ajouter
+                    <Button onClick={() => navigate("/salaries/create")}>
+                        Creer un salaire
                     </Button>
                 </div>
             </div>
@@ -81,13 +103,13 @@ export default function ListSalaries() {
                                         <TableCell>{row.datesp}</TableCell>
                                         <TableCell>{row.dateep}</TableCell>
                                         <TableCell>{row.amount}</TableCell>
-                                        <TableCell>{row.paye? "paye" : "non paye"}</TableCell>
+                                        <TableCell>{row.paye ? "paye" : "non paye"}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">
                                                     Voir details
                                                 </Button>
-                                                <Button size="sm">
+                                                <Button onClick={() => handleClickPayment(row)} size="sm">
                                                     Payer
                                                 </Button>
                                             </div>
@@ -99,6 +121,49 @@ export default function ListSalaries() {
                     </Table>
                 </div>
             </section>
+            <Dialog open={isDialogPaymentsOpen} onOpenChange={setIsDialogPaymentsOpen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Payer le salaire {selectedSalary?.ref_ext}</DialogTitle>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        {/* Date payment */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-name">Date payment</Label>
+                            <Input
+                                id="dialog-name"
+                                type="date"
+                                value={formDataDialog.date_payments}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, date_payments: e.target.value}))}
+                            />
+                        </div>
+
+                        {/* Montant */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-reference">Montant</Label>
+                            <Input
+                                id="dialog-reference"
+                                type="text"
+                                inputMode="decimal"
+                                value={formDataDialog.amounts}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, amounts: e.target.value}))}
+                                placeholder="Ex: 100"
+                            />
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-2 pt-2">
+                            {/* <Button type="button" variant="outline">
+                                Annuler
+                            </Button> */}
+                            <Button type="submit">
+                                Payer
+                            </Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
