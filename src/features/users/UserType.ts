@@ -31,7 +31,7 @@ export interface UserCsv {
     heure_travail_semaine: string,
 }
 
-export interface userSearchCriteria {
+export interface UserSearchCriteria {
     ref_employee?: number,
     lastname?: string,
     gender?: string,

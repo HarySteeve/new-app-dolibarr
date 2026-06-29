@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
-import type { User, UserCsv, UserParsed } from "./UserType";
+import type { User, UserCsv, UserParsed, UserSearchCriteria } from "./UserType";
 
 class UserService {
 
@@ -45,9 +45,37 @@ class UserService {
         return {...cleanUser, id: userIdCreated};
     }
 
-    async getUsers(): Promise<User[]> {
+    async getUsers(criteria?: UserSearchCriteria): Promise<User[]> {
+        let url = "/users";
 
-        const response = await apiFetchGet<User[]>("/users");
+        if(criteria && Object.keys(criteria).length > 0) {
+            const sqlFilters: string[] = [];
+            if(criteria.ref_employee !== undefined) {
+                sqlFilters.push(`(t.ref_employee:=:${criteria.ref_employee})`);
+            }
+            if(criteria.login !== undefined) {
+                sqlFilters.push(`(t.login:like:'%${criteria.login}%')`);
+            }
+            if(criteria.lastname !== undefined) {
+                sqlFilters.push(`(t.lastname:like:'%${criteria.lastname}%')`);
+            }
+            if(criteria.gender !== undefined) {
+                sqlFilters.push(`(t.gender:=:'${criteria.gender}')`);
+            }
+            if(criteria.weeklyhours_min !== undefined) {
+                sqlFilters.push(`(t.weeklyhours:>=:${criteria.weeklyhours_min})`);
+            }
+            if(criteria.weeklyhours_max !== undefined) {
+                sqlFilters.push(`(t.weeklyhous:<=:${criteria.weeklyhours_max})`);
+            }
+
+            if(sqlFilters.length > 0) {
+                const sqlFiltersJoin = sqlFilters.join(" and ");
+                url += `?sqlfilters=${encodeURIComponent(sqlFiltersJoin)}`;
+            }
+        }
+
+        const response = await apiFetchGet<User[]>(url);
 
         if(!response.success || !response.data) {
             throw new Error(response.error);
