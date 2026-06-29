@@ -51,7 +51,7 @@ class UserService {
         if(criteria && Object.keys(criteria).length > 0) {
             const sqlFilters: string[] = [];
             if(criteria.id !== undefined) {
-                sqlFilters.push(`t.id:=:${criteria.id}`);
+                sqlFilters.push(`(t.rowid:=:${criteria.id})`);
             }
             if(criteria.ref_employee !== undefined) {
                 sqlFilters.push(`(t.ref_employee:=:${criteria.ref_employee})`);
@@ -69,7 +69,7 @@ class UserService {
                 sqlFilters.push(`(t.weeklyhours:>=:${criteria.weeklyhours_min})`);
             }
             if(criteria.weeklyhours_max !== undefined) {
-                sqlFilters.push(`(t.weeklyhous:<=:${criteria.weeklyhours_max})`);
+                sqlFilters.push(`(t.weeklyhours:<=:${criteria.weeklyhours_max})`);
             }
 
             if(sqlFilters.length > 0) {
