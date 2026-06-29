@@ -107,8 +107,8 @@ export default function ListUsers() {
                 </div>
 
                 <div className="rounded-md border overflow-hidden">
-                    <Table>
-                        <TableHeader>
+                    <Table className="w-full whitespace-nowrap">
+                        <TableHeader className="bg-muted">
                             <TableRow>
                                 <TableHead>ID</TableHead>
                                 <TableHead>Ref Employee</TableHead>
@@ -116,7 +116,7 @@ export default function ListUsers() {
                                 <TableHead>Nom</TableHead>
                                 <TableHead>Genre</TableHead>
                                 <TableHead>Heure par semaine</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead className="w-[1%]">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
 
@@ -139,7 +139,7 @@ export default function ListUsers() {
                                         <TableCell>{row.lastname}</TableCell>
                                         <TableCell>{row.gender}</TableCell>
                                         <TableCell>{row.weeklyhours}</TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">
                                                     Voir
