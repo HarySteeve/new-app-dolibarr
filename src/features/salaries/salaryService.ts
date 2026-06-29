@@ -10,7 +10,7 @@ class SalaryService {
         const user = await userService.getUsers({id: userId});
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
-            ref_ext: refExtFromExtra? refExtFromExtra : 0,
+            ref_ext: refExtFromExtra? Number(refExtFromExtra) : 0,
             fk_user: Number(rawData.fk_user),
             user_login: user[0].login,
             // Dolibarr renvoie des secondes. On multiplie par 1000 pour les millisecondes JS
