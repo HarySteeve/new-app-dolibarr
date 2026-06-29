@@ -53,7 +53,8 @@ class UserService {
             throw new Error(response.error);
         }
 
-        return response.data.map((userBrut) => { return this.mapToUser(userBrut) });
+        const allUsers = response.data.map((userBrut) => { return this.mapToUser(userBrut) });
+        return allUsers.filter((user) => user.id !== 1 && user.login !== "login");
     }
 
     async getUserByRefEmployee(ref: number): Promise<User | null> {
