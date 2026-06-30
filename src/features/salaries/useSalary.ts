@@ -91,6 +91,6 @@ export const useGetAmountSalaryPerGender = () => {
 export const useGetSalaryPerMonth = (year: number) => {
     return useQuery<SalaryPerMonth[], Error>({
         queryKey: ["salaryPerMonth", year],
-        queryFn: () => salaryService.getSalaryPerMonth(year);
+        queryFn: () => salaryService.getSalaryPerMonth(year),
     });
 }
