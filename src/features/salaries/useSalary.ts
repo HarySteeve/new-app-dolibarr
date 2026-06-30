@@ -22,6 +22,14 @@ export const useGetSalary = (refExt?: number) => {
     });
 };
 
+export const useGetSalaryById = (id?: number) => {
+    return useQuery<Salary | null, Error>({
+        queryKey: [...SALARIES_KEY, id],
+        queryFn: () => (id !== undefined ? salaryService.getSalaryById(id) : null),
+        enabled: id !== undefined, // La requête ne se lance que si refExt est fourni
+    });
+};
+
 // 3. Créer un salaire
 export const useCreateSalary = () => {
     const queryClient = useQueryClient();

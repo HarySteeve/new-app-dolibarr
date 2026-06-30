@@ -8,27 +8,41 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useGetPaymentsBySalary } from "../usePayments";
-import { useParams } from "react-router-dom";
+import { useGetSalaryById } from "../../useSalary";
 
-export default function ListPaymentsBySalary() {
-    const { idSalary }  = useParams<{idSalary: string}>();
+interface ListPaymentsBySalaryProps {
+    idSalary: number,
+}
 
-    const { data: payments } = useGetPaymentsBySalary(Number(idSalary));
+export default function ListPaymentsBySalary({ idSalary }: ListPaymentsBySalaryProps) {
+
+    const { data: payments } = useGetPaymentsBySalary(idSalary);
+
+    const { data: salary } = useGetSalaryById(idSalary);
 
     const totalPaid = payments?.reduce((sum, payment) => sum + (payment.amount || 0), 0);
+
+    let restToPaid = 0;
+    if(salary && totalPaid){
+        restToPaid = salary?.amount - totalPaid;
+    }
+
     return (
         <div className="flex flex-col gap-6">
             {/* Header de page */}
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold tracking-tight">
-                        Liste payments salaire
+                        Details
                     </h1>
+                     <h4 className="text-sm text-muted-foreground">
+                        Total paye: {totalPaid}
+                    </h4>
                 </div>
 
                 <div className="space-y-1">
                     <h2 className="text-2xl font-semibold tracking-tight">
-                        Total paye: {totalPaid}
+                        Reste a paye: {restToPaid}
                     </h2>
                 </div>
 
@@ -55,7 +69,7 @@ export default function ListPaymentsBySalary() {
                                 <TableHead>ID</TableHead>
                                 <TableHead>Date payment</TableHead>
                                 <TableHead>Montant paye</TableHead>
-                                <TableHead className="w-[1%]">Actions</TableHead>
+                                {/* <TableHead className="w-[1%]">Actions</TableHead> */}
                             </TableRow>
                         </TableHeader>
 
@@ -75,7 +89,7 @@ export default function ListPaymentsBySalary() {
                                         <TableCell>{row.id}</TableCell>
                                         <TableCell className="font-medium">{row.datepaye}</TableCell>
                                         <TableCell>{row.amount}</TableCell>
-                                        <TableCell>
+                                        {/* <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">
                                                     Voir details
@@ -84,7 +98,7 @@ export default function ListPaymentsBySalary() {
                                                     Payer
                                                 </Button>
                                             </div>
-                                        </TableCell>
+                                        </TableCell> */}
                                     </TableRow>
                                 ))
                             )}

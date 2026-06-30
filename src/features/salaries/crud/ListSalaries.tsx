@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import type { Payments } from "../payments/PaymentsType";
 import { paymentsService } from "../payments/payementsService";
 import { useCreatePayment } from "../payments/usePayments";
+import ListPaymentsBySalary from "../payments/crud/ListPaymentsBySalary";
 
 export default function ListSalaries() {
     const navigate = useNavigate();
@@ -36,12 +37,18 @@ export default function ListSalaries() {
         date_payments: "",
     });
     const [isDialogPaymentsOpen, setIsDialogPaymentsOpen] = useState<boolean>(false);
+    const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);
     const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
 
     const handleClickPayment = (salary: Salary) => {
         setSelectedSalary(salary);
 
         setIsDialogPaymentsOpen(true);
+    }
+
+    const handleClickDetails = (salary: Salary) => {
+        setSelectedSalary(salary);
+        setIsDialogDetailsOpen(true);
     }
 
     const clearFormDataDialog = () => {
@@ -157,7 +164,7 @@ export default function ListSalaries() {
                                         <TableCell>{row.paye ? "paye" : "non paye"}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
-                                                <Button variant="outline" size="sm">
+                                                <Button onClick={() => handleClickDetails(row)} variant="outline" size="sm">
                                                     Voir details
                                                 </Button>
                                                 <Button onClick={() => handleClickPayment(row)} size="sm">
@@ -213,6 +220,19 @@ export default function ListSalaries() {
                             </Button>
                         </div>
                     </form>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={isDialogDetailsOpen} onOpenChange={setIsDialogDetailsOpen}>
+                <DialogContent className="sm:max-w-lg">{/* CSS anilay ao ambony ihany aloha */}
+                    <DialogHeader>
+                    </DialogHeader>
+                    {(selectedSalary && selectedSalary.id !== undefined)? (
+                        <ListPaymentsBySalary idSalary={selectedSalary.id}/>
+                    ) : (
+                        <div className="text-center py-4 text-sm text-muted-foreground">
+                            Aucun salaire sélectionné.
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
         </div>
