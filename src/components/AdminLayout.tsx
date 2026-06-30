@@ -6,12 +6,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // Lucide Icons
 import { LogOut, Monitor, ShieldAlert } from "lucide-react";
+import Dashboard from "@/features/dashboard/Dashboard";
 
 export default function AdminLayout() {
     const location = useLocation();
     const navigate = useNavigate();
     
     const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
+        dashboards: false,
         imports: false,
         users: false,
         salaires: false, 
@@ -56,6 +58,34 @@ export default function AdminLayout() {
 
                     {/* Navigation */}
                     <nav className="px-3 flex flex-col gap-1">
+                         {/* MENU : DASHBOARD */}
+                        <div className="flex flex-col gap-1">
+                            <Button
+                                variant="ghost"
+                                onClick={() => toggleMenu("dashboards")}
+                                className="w-full justify-between hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-xs font-semibold uppercase tracking-wider text-muted-foreground px-3 py-2 h-auto"
+                            >
+                                <span>Dashboards</span>
+                                <span className={`transition-transform text-[10px] ${openMenus.dashboards ? "rotate-90" : ""}`}>▶</span>
+                            </Button>
+                        
+                            {openMenus.dashboards && (
+                                <div className="flex flex-col gap-1 pl-2 border-l border-sidebar-border ml-3 mt-1">
+                                    {currentView === "back" && (
+                                        <Link to="/" className="w-full">
+                                        <Button
+                                            variant={isActive("/") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Dashboard
+                                        </Button>
+                                        </Link>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                         {/* MENU : IMPORTs */}
                         <div className="flex flex-col gap-1">
                             <Button
