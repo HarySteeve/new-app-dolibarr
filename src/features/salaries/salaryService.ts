@@ -12,7 +12,7 @@ class SalaryService {
             id: rawData.id ? Number(rawData.id) : undefined,
             ref_ext: refExtFromExtra? Number(refExtFromExtra) : 0,
             fk_user: Number(rawData.fk_user),
-            user_login: user[0].login,
+            user_login: user[0] !== undefined? user[0].login : "",
             // Dolibarr renvoie des secondes. On multiplie par 1000 pour les millisecondes JS
             datesp: rawData.datesp ? dateUtils.formatTimestampToYYYYMMDD(rawData.datesp) : "",
             dateep: rawData.dateep ? dateUtils.formatTimestampToYYYYMMDD(rawData.dateep) : "",
@@ -38,6 +38,12 @@ class SalaryService {
         }
 
         const salaryId = response.data;
+
+        const responseUpdateUser = await apiFetchPut<any>(`/users/${user?.id}`, { salary: payload.amount })
+
+        if(!responseUpdateUser.success || !response.data) {
+            throw new Error("[Update User Salary error]: " + response.error);
+        }
 
         return { ...payload, id: salaryId };
     }

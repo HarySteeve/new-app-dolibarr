@@ -96,7 +96,7 @@ export const SalaryPaymentsImport: React.FC<SalaryPaymentsImportProps> = ({
             if(fileInput) fileInput.value = "";
 
         } catch (error: any) {
-            console.log("Erreur lors de la suppression individuel d'User: " + error.message);
+            console.log("Erreur lors de la suppression individuel de salary payments: " + error.message);
         }
     }
 

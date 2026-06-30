@@ -152,7 +152,7 @@ class PaymentsService {
         const allPayments = await this.getPayments();
 
         if(allPayments.length === 0) {
-            throw new Error("[Purge Salary Payements Error]: aucuns payments trouves");
+            console.warn("[Purge Salary Payements]: aucuns payments trouves");
         }
 
         let deletedCount = 0;
