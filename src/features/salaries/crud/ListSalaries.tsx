@@ -84,7 +84,7 @@ export default function ListSalaries() {
         createPayments(finalPayload, {
             onSuccess: (data) => {
                 clearFormDataDialog();
-
+                setIsDialogPaymentsOpen(false);
                 console.log("Salaire créé avec succès dans Dolibarr :", data);
             },
             onError: (error) => {
