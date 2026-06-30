@@ -6,6 +6,10 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { useGetAmountSalaryPerGender } from "../salaries/useSalary";
+import { SalaryPerMonthDashboard } from "./SalaryPerMonthDashboard";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
 
@@ -13,6 +17,13 @@ export default function Dashboard() {
 
     const salaryMale = salaryPerGender?.filter((salaryGender) => salaryGender.gender === "homme");
     const salaryFemale = salaryPerGender?.filter((salaryGender) => salaryGender.gender === "femme");
+
+    const [yearInput, setYearInput] = useState<number>(2026);
+    const [yearTarget, setYearTarget] = useState<number>(2026)
+
+    const handleClickYearTarget = () => {
+        setYearTarget(yearInput);
+    }
 
     if (isLoading) {
         return <div className="text-center py-4 text-sm text-muted-foreground">Chargement...</div>;
@@ -84,7 +95,7 @@ export default function Dashboard() {
             </div>
 
             {/* Bloc de contenu */}
-            <div className="grid gap-4 md:grid-cols-2">
+            {/* <div className="grid gap-4 md:grid-cols-2">
                 <Card>
                     <CardHeader>
                         <CardTitle>Dernières activités</CardTitle>
@@ -124,7 +135,20 @@ export default function Dashboard() {
                         </p>
                     </CardContent>
                 </Card>
-            </div>
+            </div> */}
+            {/* <div className="space-y-6 w-lg"> */}
+                <div className="bg-muted/50 rounded-xl flex gap-4 items-center w-fit">
+                    <Input
+                        type="text"
+                        onChange={(e) => setYearInput(Number(e.target.value))}
+                        value={yearInput}
+                    />
+                    <Button onClick={() => handleClickYearTarget()}>
+                        Filtrer
+                    </Button>
+                </div>
+            {/* </div> */}
+            <SalaryPerMonthDashboard year={yearTarget}/>
         </div>
     );
 }

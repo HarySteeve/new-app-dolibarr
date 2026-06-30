@@ -212,7 +212,7 @@ class SalaryService {
         const mapSalaryPerMonth = new Map<number, SalaryPerMonth>();
 
         for(let i = 1; i <= 12; i++) {
-            mapSalaryPerMonth.set(i, { year: targetYear, month: 0, amount: 0 });
+            mapSalaryPerMonth.set(i, { year: targetYear, month: i, amount: 0 });
         }
 
         const payments = await paymentsService.getPayments();
