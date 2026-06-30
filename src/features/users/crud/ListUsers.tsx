@@ -177,6 +177,7 @@ export default function ListUsers() {
                                 <TableHead>Nom</TableHead>
                                 <TableHead>Genre</TableHead>
                                 <TableHead>Heure par semaine</TableHead>
+                                <TableHead>salaire</TableHead>
                                 <TableHead className="w-[1%]">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -200,6 +201,7 @@ export default function ListUsers() {
                                         <TableCell>{row.lastname}</TableCell>
                                         <TableCell>{row.gender}</TableCell>
                                         <TableCell>{row.weeklyhours}</TableCell>
+                                        <TableCell>{row.salary}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">

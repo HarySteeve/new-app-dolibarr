@@ -15,6 +15,7 @@ class UserService {
             gender: rawData.gender || "",
             login: rawData.login || "",
             weeklyhours: rawData.weeklyhours ? parseFloat(rawData.weeklyhours) : 0,
+            salary: rawData.salary? Number(rawData.salary) : 0,
         };
     }
 
