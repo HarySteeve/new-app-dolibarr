@@ -1,7 +1,8 @@
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
-import type { Salary, SalaryPerGender } from "./SalaryType";
+import type { Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
 import { dateUtils } from "@/utils/dateUtils";
 import { userService } from "../users/userService";
+import { paymentsService } from "./payments/payementsService";
 
 class SalaryService {
     async mapToSalary(rawData: any): Promise<Salary> {
@@ -205,6 +206,30 @@ class SalaryService {
         });
 
         return salariesPerGender;
+    }
+
+    async getSalaryPerMonth(targetYear: number): Promise<SalaryPerMonth[]> {
+        const mapSalaryPerMonth = new Map<number, SalaryPerMonth>();
+
+        for(let i = 1; i <= 12; i++) {
+            mapSalaryPerMonth.set(i, { year: targetYear, month: 0, amount: 0 });
+        }
+
+        const payments = await paymentsService.getPayments();
+        payments.map((payment) => {
+            if(!payment.datepaye) return;
+
+            const parts = payment.datepaye.split("-");
+            const year = Number(parts[0]);
+            const month = Number(parts[1]);
+
+            if(targetYear === year && mapSalaryPerMonth.has(month)) {
+                const salaryPerMonth = mapSalaryPerMonth.get(month)!;
+                salaryPerMonth.amount += payment.amount || 0;
+            }
+        });
+
+        return Array.from(mapSalaryPerMonth.values());
     }
 }
 
