@@ -146,7 +146,7 @@ export default function ListSalaries() {
                             {salaries?.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={5}
+                                        colSpan={8}
                                         className="py-8 text-center text-muted-foreground"
                                     >
                                         Aucun résultat trouvé.

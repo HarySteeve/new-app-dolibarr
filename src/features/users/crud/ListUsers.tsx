@@ -185,7 +185,7 @@ export default function ListUsers() {
                             {users?.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={5}
+                                        colSpan={7}
                                         className="py-8 text-center text-muted-foreground"
                                     >
                                         Aucun résultat trouvé.
