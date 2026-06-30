@@ -1,5 +1,5 @@
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
-import type { Salary } from "./SalaryType";
+import type { Salary, SalaryPerGender } from "./SalaryType";
 import { dateUtils } from "@/utils/dateUtils";
 import { userService } from "../users/userService";
 
@@ -180,6 +180,25 @@ class SalaryService {
         } catch (error) {
             throw new Error("Erreur lors de la purge des salaires : " + error);
         }
+    }
+
+    async getAmountSalaryPerGender(): Promise<SalaryPerGender[]> {
+        const users = await userService.getUsers();
+        const salariesPerGender: SalaryPerGender[] = [];
+
+        const usersMale = users.filter((user) => user.gender === "homme");
+        salariesPerGender.push({
+            gender: "homme",
+            amount: usersMale.reduce((sum, user) => sum + (user.salary || 0), 0)
+        });
+
+        const userFemale = users.filter((user) => user.gender === "femme");
+        salariesPerGender.push({
+            gender: "femme",
+            amount: userFemale.reduce((sum, user) => sum + (user.salary || 0), 0)
+        });
+
+        return salariesPerGender;
     }
 }
 

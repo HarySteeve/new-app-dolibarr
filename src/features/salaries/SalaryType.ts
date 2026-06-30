@@ -10,3 +10,8 @@ export interface Salary {
     paye: boolean,
     array_options: Record<string, number>
 }
+
+export interface SalaryPerGender {
+    gender: string;
+    amount: number;
+}
