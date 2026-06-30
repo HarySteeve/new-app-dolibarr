@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { salaryService } from "./salaryService";
-import type { Salary, SalaryPerGender } from "./SalaryType";
+import type { Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
 
 // Clé de cache partagée pour React Query
 export const SALARIES_KEY = ["salaries"] as const;
@@ -85,5 +85,12 @@ export const useGetAmountSalaryPerGender = () => {
     return useQuery<SalaryPerGender[], Error>({
         queryKey: ["salaryPerGender"],
         queryFn: () => salaryService.getAmountSalaryPerGender(),
+    });
+}
+
+export const useGetSalaryPerMonth = (year: number) => {
+    return useQuery<SalaryPerMonth[], Error>({
+        queryKey: ["salaryPerMonth", year],
+        queryFn: () => salaryService.getSalaryPerMonth(year);
     });
 }
