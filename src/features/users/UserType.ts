@@ -42,4 +42,5 @@ export interface UserSearchCriteria {
     login?: string,
     weeklyhours_min?: number,
     weeklyhours_max?: number,
+    job?: string,
 }

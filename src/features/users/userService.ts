@@ -74,6 +74,9 @@ class UserService {
             if(criteria.weeklyhours_max !== undefined) {
                 sqlFilters.push(`(t.weeklyhours:<=:${criteria.weeklyhours_max})`);
             }
+            if(criteria.job !== undefined) {
+                sqlFilters.push(`(t.job:=:'${criteria.job}')`);
+            }
 
             if(sqlFilters.length > 0) {
                 const sqlFiltersJoin = sqlFilters.join(" and ");

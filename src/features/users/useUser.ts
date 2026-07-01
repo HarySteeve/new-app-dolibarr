@@ -64,3 +64,10 @@ export const usePurgeAllUsers = () => {
         }
     });
 };
+
+export const useGetAllPosts = () => {
+    return useQuery<string[], Error>({
+        queryKey: ["postes"],
+        queryFn: () => userService.getAllPosts()
+    });
+}

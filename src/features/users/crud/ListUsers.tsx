@@ -15,7 +15,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { useGetUsers } from "../useUser";
+import { useGetAllPosts, useGetUsers } from "../useUser";
 import { useState } from "react";
 import type { UserSearchCriteria } from "../UserType";
 
@@ -27,6 +27,7 @@ export default function ListUsers() {
     const [inputLogin, setInputLogin] = useState("");
     const [inputHoursMin, setInputHoursMin] = useState("");
     const [inputHoursMax, setInputHoursMax] = useState("");
+    const [inputJob, setInputJob] = useState("");
 
     // 2. État "validé" qui correspond strictement à l'interface userSearchCriteria
     // Cet état est passé directement à votre hook personnalisé useGetUsers(activeFilters)
@@ -37,12 +38,13 @@ export default function ListUsers() {
         e.preventDefault(); // Empêche le rechargement de la page si intégré dans un <form>
         
         setActiveFilters({
-        ref_employee: inputRef ? Number(inputRef) : undefined,
-        lastname: inputLastname || undefined,
-        gender: inputGender === "all" ? undefined : inputGender,
-        login: inputLogin || undefined,
-        weeklyhours_min: inputHoursMin ? Number(inputHoursMin) : undefined,
-        weeklyhours_max: inputHoursMax ? Number(inputHoursMax) : undefined,
+            ref_employee: inputRef ? Number(inputRef) : undefined,
+            lastname: inputLastname || undefined,
+            gender: inputGender === "all" ? undefined : inputGender,
+            login: inputLogin || undefined,
+            weeklyhours_min: inputHoursMin ? Number(inputHoursMin) : undefined,
+            weeklyhours_max: inputHoursMax ? Number(inputHoursMax) : undefined,
+            job: inputJob === "all" ? undefined : inputJob,
         });
     };
 
@@ -54,12 +56,13 @@ export default function ListUsers() {
         setInputLogin("");
         setInputHoursMin("");
         setInputHoursMax("");
+        setInputJob("");
         
         setActiveFilters({});
     };
 
     const {data: users} = useGetUsers(activeFilters);
-
+    const {data: postes} = useGetAllPosts();
 
     return (
         <div className="flex flex-col gap-6">
@@ -79,7 +82,7 @@ export default function ListUsers() {
             </div>
 
             {/* Bloc filtres */}
-            <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
+            <section className="rounded-lg border bg-card p-4 shadow-sm space-y-2">
                 <div className="space-y-1">
                     <h2 className="text-base font-medium">Filtres de recherche</h2>
                     <p className="text-sm text-muted-foreground">
@@ -89,7 +92,7 @@ export default function ListUsers() {
 
                 {/* Formulaire pour pouvoir déclencher handleSearch à la touche "Entrée" */}
                 <form onSubmit={handleSearch} className="space-y-4">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7">
                         {/* Réf Employé */}
                         <Input
                             type="number"
@@ -144,6 +147,21 @@ export default function ListUsers() {
                             onChange={(e) => setInputHoursMax(e.target.value)}
                             className="w-full"
                         />
+
+                        {/* Genre */}
+                        <Select value={inputJob} onValueChange={setInputJob}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Poste" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Toutes les postes</SelectItem>
+                                {postes?.map((poste) => (
+                                    <SelectItem key={poste} value={poste}>
+                                      {poste}
+                                    </SelectItem>   
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     {/* Boutons d'action */}
@@ -162,9 +180,6 @@ export default function ListUsers() {
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
                     <h2 className="text-base font-medium">Résultats</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Liste des éléments filtrés.
-                    </p>
                 </div>
 
                 <div className="rounded-md border overflow-hidden">
@@ -177,6 +192,7 @@ export default function ListUsers() {
                                 <TableHead>Nom</TableHead>
                                 <TableHead>Genre</TableHead>
                                 <TableHead>Heure par semaine</TableHead>
+                                <TableHead>Poste</TableHead>
                                 <TableHead>salaire</TableHead>
                                 <TableHead className="w-[1%]">Actions</TableHead>
                             </TableRow>
@@ -201,6 +217,7 @@ export default function ListUsers() {
                                         <TableCell>{row.lastname}</TableCell>
                                         <TableCell>{row.gender}</TableCell>
                                         <TableCell>{row.weeklyhours}</TableCell>
+                                        <TableCell>{row.job}</TableCell>
                                         <TableCell>{row.salary}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
