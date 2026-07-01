@@ -15,6 +15,7 @@ class UserService {
             gender: rawData.gender || "",
             login: rawData.login || "",
             weeklyhours: rawData.weeklyhours ? parseFloat(rawData.weeklyhours) : 0,
+            job: rawData.job? rawData.job : "",
             salary: rawData.salary? Number(rawData.salary) : 0,
         };
     }
@@ -30,6 +31,7 @@ class UserService {
             gender: payload.gender,
             login: payload.login,
             weeklyhours: payload.weeklyhours,
+            job: payload.job,
             pass: payload.password
         }
 
@@ -184,6 +186,7 @@ class UserService {
                                 login: rows.identifiant,
                                 password: rows.mdp,
                                 weeklyhours: Number(rows.heure_travail_semaine) || 0,
+                                job: rows.poste
                             }
                         });
 

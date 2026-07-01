@@ -8,6 +8,7 @@ export interface User {
     gender: string,
     login: string,
     weeklyhours: number,
+    job: string,
     pass_crypted?: string,
     pass?: string,
     salary?: number,
@@ -20,6 +21,7 @@ export interface UserParsed {
     login: string,
     password: string,
     weeklyhours: number,
+    job: string,
 }
 
 export interface UserCsv {
@@ -29,6 +31,7 @@ export interface UserCsv {
     identifiant: string,
     mdp: string,
     heure_travail_semaine: string,
+    poste: string,
 }
 
 export interface UserSearchCriteria {
