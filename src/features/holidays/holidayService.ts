@@ -1,0 +1,54 @@
+import { springFetchDelete, springFetchGet, springFetchPost, springFetchPut } from "@/api/springApi";
+import type { Holiday } from "./HolidayType";
+
+class HolidayService {
+    async createHoliday(payload: Holiday): Promise<Holiday> {
+        const response = await springFetchPost<Holiday>(`/holidays`, payload);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Create Holiday Error]: " + response.error);
+        }
+
+        return response.data;
+    }
+
+    async getAllHolidays(): Promise<Holiday[]> {
+        const response = await springFetchGet<Holiday[]>(`/holidays`);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Get All Holidays Error]: " + response.error);
+        }
+
+        return response.data;
+    }
+
+    async getHolidayById(id: number): Promise<Holiday> {
+        const response = await springFetchGet<Holiday>(`/holidays/${id}`);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Get Holidays Id Error]: " + response.error);
+        }
+
+        return response.data;
+    }
+
+    async updateHolliday(id: number, payload: Holiday): Promise<Holiday> {
+        const response = await springFetchPut<Holiday>(`/holidays/${id}`, payload);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Update Holiday Error]: " + response.error);
+        }
+
+        return response.data;
+    }
+
+    async deleteHoliday(id: number): Promise<void> {
+        const response = await springFetchDelete(`/holidays/${id}`);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Delete Holiday Error]: " + response.error);
+        }
+    }
+}
+
+export const holidayService = new HolidayService();

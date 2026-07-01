@@ -1,7 +1,7 @@
 const DOLIBARR_SERVER_URL = "http://localhost:8080";
 
 // 2. Configure tes points d'accès finaux réels
-const BASE_URL = `${DOLIBARR_SERVER_URL}/`;
+const BASE_URL = `${DOLIBARR_SERVER_URL}`;
 
 export interface ApiResponse<T = any> {
     success: boolean;
