@@ -147,6 +147,21 @@ class UserService {
             throw new Error(response.error || `Impossible de supprimer l'utilisateur avec la référence ${ref}`);
         }
     }
+
+    async getAllPosts(): Promise<string[]> {
+        const users = await this.getUsers();
+
+        const allPosts = new Set<string>();
+
+        for(const user of users) {
+            if(user.job && user.job.trim() !== "") {
+                allPosts.add(user.job.trim());
+            }
+        } 
+
+        return Array.from(allPosts);
+    }
+
     // FONCTION PURGE
     // TODO: a faire plus tard
     async purgeAllUsers(): Promise<void> {
@@ -186,7 +201,7 @@ class UserService {
                                 login: rows.identifiant,
                                 password: rows.mdp,
                                 weeklyhours: Number(rows.heure_travail_semaine) || 0,
-                                job: rows.poste
+                                job: rows.poste.trim()
                             }
                         });
 
