@@ -11,11 +11,70 @@ import { useGetUsers } from "@/features/users/useUser";
 import { useState } from "react";
 import type { UserSearchCriteria } from "@/features/users/UserType";
 import UserFilters from "@/features/users/components/UserFilters";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import type { Salary } from "../../SalaryType";
+import { salaryService } from "../../salaryService";
+import { useCreateSalaries } from "../../useSalary";
 
 export default function ListUsersGenerateSalaries() {
     const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
-
+    const [isDialogCreateSalaries, setIsDialogCreateSalaries] = useState<boolean>(false);
+    const [formDataDialog, SetFormDataDialog] = useState({
+        dateDebut: "",
+        dateFin: "",
+        amount: "",
+    });
+    
     const {data: users} = useGetUsers(activeFilters);
+    const {mutate: createSalaries} = useCreateSalaries();
+
+    const handleClickGenerateSalaries = () => {
+        setIsDialogCreateSalaries(true);
+    };
+
+    const handleSubmintGenerateSalaries = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const minimalPayloads: Partial<Salary> = {
+            fk_user: 0,
+            amount: 0,
+            datesp: "",
+            dateep: "",
+            paye: false,
+        }
+        if(formDataDialog.dateDebut) {
+            minimalPayloads.datesp = formDataDialog.dateDebut;
+        }
+        if(formDataDialog.dateFin) {
+            minimalPayloads.datesp = formDataDialog.dateFin;
+        }
+        if(formDataDialog.amount) {
+            minimalPayloads.amount = Number(formDataDialog.amount);
+        }
+        const finalPayloads = salaryService.parseToSalary(minimalPayloads);
+        if(users != undefined) {
+            createSalaries({users, payload: finalPayloads}, {
+                onSuccess: (data) => {
+                    console.log("Salaires multiples generes");
+                    console.table(
+                        data.map((salary) => ({
+                            "Ref Salaire": salary.ref_ext,
+                            "Montant": salary.amount,
+                            "Date Début": salary.datesp,
+                            "Date Fin": salary.dateep,
+                            "ID Usr Dolibarr": salary.fk_user,
+                        }))
+                    )
+                },
+                onError: (error) => {
+                    console.error("Erreur Generation salaires Multiples: " + error);
+                },
+            })
+        } else {
+            console.error("Users est undefined ou il y a un probleme");
+        }
+    };
 
     return (
         <div className="flex flex-col gap-6">
@@ -28,7 +87,7 @@ export default function ListUsersGenerateSalaries() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Button>
+                    <Button onClick={() => handleClickGenerateSalaries()}>
                         Generer salaire
                     </Button>
                 </div>
@@ -97,6 +156,60 @@ export default function ListUsersGenerateSalaries() {
                     </Table>
                 </div>
             </section>
+            <Dialog open={isDialogCreateSalaries} onOpenChange={setIsDialogCreateSalaries}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Generer le salaire pour {users?.length} employee(s)</DialogTitle>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmintGenerateSalaries} className="space-y-4">
+                        {/* Date debut */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-name">Date Debut</Label>
+                            <Input
+                                id="dialog-name"
+                                type="date"
+                                value={formDataDialog.dateDebut}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, dateDebut: e.target.value}))}
+                            />
+                        </div>
+
+                        {/* Date fin */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-name">Date Fin</Label>
+                            <Input
+                                id="dialog-name"
+                                type="date"
+                                value={formDataDialog.dateFin}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, dateFin: e.target.value}))}
+                            />
+                        </div>
+
+                        {/* Montant */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-reference">Montant</Label>
+                            <Input
+                                id="dialog-reference"
+                                type="text"
+                                inputMode="decimal"
+                                value={formDataDialog.amount}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, amount: e.target.value}))}
+                                placeholder="Ex: 100"
+                            />
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-2 pt-2">
+                            {/* <Button type="button" variant="outline">
+                                Annuler
+                            </Button> */}
+                            <Button type="submit">
+                                Generer
+                            </Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
