@@ -13,6 +13,7 @@ import ListHolidays from "@/features/holidays/crud/ListHolidays";
 import ListUsersGenerateSalaries from "@/features/salaries/crud/create-salaries-multiples/ListUsersGenerateSalaries";
 import ListUsersWtFilters from "@/features/users/crud/ListUsersWtFilters";
 import DetailPageTemplate from "@/features/_templates/DetailPageTemplate";
+import DetailsUser from "@/features/users/crud/DetailsUser";
 
 const AppRouter = () => {
   return (
@@ -27,6 +28,7 @@ const AppRouter = () => {
                 <Route path="/admin/import" element={<GlobalImport />} />
                 <Route path="/users" element={<ListUsers />} />
                 <Route path="/users/withoutfilters" element={<ListUsersWtFilters />} />
+                <Route path="/users/:idUser" element={<DetailsUser />} />
                 <Route path="/salaries" element={<ListSalaries />} />
                 <Route path="/salaries/create" element={<CreateSalary />} />
                 <Route path="/salaries/users" element={<ListUsersGenerateSalaries />} />

@@ -18,11 +18,12 @@ import {
 import { useGetUsers } from "../useUser";
 import { useState } from "react";
 import type { UserSearchCriteria } from "../UserType";
+import { useNavigate } from "react-router-dom";
 // import UserFilters from "../components/UserFilters";
 
 export default function ListUsersWtFilters() {
     // const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
-
+    const navigate = useNavigate();
     const {data: users} = useGetUsers();
 
     return (
@@ -90,7 +91,7 @@ export default function ListUsersWtFilters() {
                                         <TableCell>{row.salary}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
-                                                <Button variant="outline" size="sm">
+                                                <Button onClick={() => navigate(`/users/${row.id}`)} variant="outline" size="sm">
                                                     Voir
                                                 </Button>
                                                 <Button size="sm">

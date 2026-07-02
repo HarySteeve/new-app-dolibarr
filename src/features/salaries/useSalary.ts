@@ -31,6 +31,21 @@ export const useGetSalaryById = (id?: number) => {
     });
 };
 
+export const useGetSalariesByUser = (id: number) => {
+    return useQuery<Salary[], Error>({
+        queryKey: [...SALARIES_KEY, "users", id],
+        queryFn: () => salaryService.getSalariesByUser(id),
+        enabled: id !== undefined,
+    });
+}
+
+export const useGetSalariesByUserAndAmount = (id: number, amount: number) => {
+    return useQuery<Salary, Error>({
+        queryKey: [...SALARIES_KEY, "users", "salary", id],
+        queryFn: () => salaryService.getSalaryByUserAndAmount(id, amount),
+    });
+}
+
 // 3. Créer un salaire
 export const useCreateSalary = () => {
     const queryClient = useQueryClient();
