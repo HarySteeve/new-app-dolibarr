@@ -180,6 +180,19 @@ export default function AdminLayout() {
                                         </Button>
                                         </Link>
                                     )}
+
+                                    {currentView === "back" && (
+                                        <Link to="/salaries/users" className="w-full">
+                                        <Button
+                                            variant={isActive("/salaries/users") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/salaries/users") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Generer salaires multiples
+                                        </Button>
+                                        </Link>
+                                    )}
                                 </div>
                             )}
                         </div>
