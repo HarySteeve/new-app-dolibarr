@@ -15,13 +15,29 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { useGetAllHolidays } from "../useHoliday";
+import { useDeleteHoliday, useGetAllHolidays } from "../useHoliday";
 import { useNavigate } from "react-router-dom";
 
 export default function ListHolidays() {
     const navigate = useNavigate();
     const { data: holidays } = useGetAllHolidays();
-    
+    const { mutate: deleteHoliday } = useDeleteHoliday();
+
+    const handleDeleteHoliday = (id: number) => {
+        const confirmFirst = window.confirm(
+                "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT Ce jour ferie?"
+            );
+        
+        if (!confirmFirst) return;
+        deleteHoliday(id, {
+            onSuccess: () => {
+                console.log("Holiday supprime avec succes")
+            },
+            onError: (error) => {
+                console.error("Erreur suppression holiday: " + error);
+            }
+        })
+    }
 
     // const [formDataDialog, SetFormDataDialog] = useState({
     //     amounts: "",
@@ -30,12 +46,6 @@ export default function ListHolidays() {
     // const [isDialogPaymentsOpen, setIsDialogPaymentsOpen] = useState<boolean>(false);
     // const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);
     // const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
-
-    // const handleClickPayment = (salary: Salary) => {
-    //     setSelectedSalary(salary);
-
-    //     setIsDialogPaymentsOpen(true);
-    // }
 
     // const handleClickDetails = (salary: Salary) => {
     //     setSelectedSalary(salary);
@@ -155,7 +165,7 @@ export default function ListHolidays() {
                                                 <Button onClick={() => navigate(`/holidays/modif/${row.id}`)} variant="outline" size="sm">
                                                     Modifier
                                                 </Button>
-                                                <Button size="sm">
+                                                <Button onClick={() => handleDeleteHoliday(Number(row.id))} size="sm">
                                                     Supprimer
                                                 </Button>
                                             </div>

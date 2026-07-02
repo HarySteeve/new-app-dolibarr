@@ -45,7 +45,7 @@ class HolidayService {
     async deleteHoliday(id: number): Promise<void> {
         const response = await springFetchDelete(`/holidays/${id}`);
 
-        if(!response.success || !response.data) {
+        if(!response.success) {
             throw new Error("[Delete Holiday Error]: " + response.error);
         }
     }
