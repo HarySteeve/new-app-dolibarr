@@ -140,6 +140,18 @@ export default function AdminLayout() {
                                         </Button>
                                         </Link>
                                     )}
+                                    {currentView === "back" && (
+                                        <Link to="/users/withoutfilters" className="w-full">
+                                        <Button
+                                            variant={isActive("/users/withoutfilters") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/users/withoutfilters") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Liste Users sans filtres
+                                        </Button>
+                                        </Link>
+                                    )}
                                 </div>
                             )}
                         </div>
