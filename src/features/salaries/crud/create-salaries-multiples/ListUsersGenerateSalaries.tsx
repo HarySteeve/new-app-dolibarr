@@ -17,8 +17,10 @@ import { Input } from "@/components/ui/input";
 import type { Salary } from "../../SalaryType";
 import { salaryService } from "../../salaryService";
 import { useCreateSalaries } from "../../useSalary";
+import { useNavigate } from "react-router-dom";
 
 export default function ListUsersGenerateSalaries() {
+    const navigate = useNavigate();
     const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
     const [isDialogCreateSalaries, setIsDialogCreateSalaries] = useState<boolean>(false);
     const [formDataDialog, SetFormDataDialog] = useState({
@@ -47,7 +49,7 @@ export default function ListUsersGenerateSalaries() {
             minimalPayloads.datesp = formDataDialog.dateDebut;
         }
         if(formDataDialog.dateFin) {
-            minimalPayloads.datesp = formDataDialog.dateFin;
+            minimalPayloads.dateep = formDataDialog.dateFin;
         }
         if(formDataDialog.amount) {
             minimalPayloads.amount = Number(formDataDialog.amount);
@@ -66,6 +68,8 @@ export default function ListUsersGenerateSalaries() {
                             "ID Usr Dolibarr": salary.fk_user,
                         }))
                     )
+                    setIsDialogCreateSalaries(false);
+                    navigate(`/salaries`);
                 },
                 onError: (error) => {
                     console.error("Erreur Generation salaires Multiples: " + error);
