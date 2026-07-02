@@ -23,16 +23,17 @@ export default function DetailsUser() {
 
     const { data: salaries } = useGetSalariesByUser(Number(idUser));
 
-    const { data: actualSalary } = useGetSalariesByUserAndAmount(Number(idUser), entity?.[0].salary || 0);
+    const actualSalary = salaries?.find((salary) => salary.amount === entity?.[0].salary || 0);
 
     const { data: payments } = useGetPaymentsBySalary(actualSalary?.id || 0);
 
-    const totalPaid = payments?.reduce((sum, payment) => sum + (payment.amount || 0), 0);
+    const totalPaid = payments?.reduce((sum, payment) => sum + (payment.amount || 0), 0) ?? 0;
 
-    let restToPaid = 0;
-    if(actualSalary && totalPaid){
-        restToPaid = actualSalary?.amount - totalPaid;
-    }
+    // 2. Récupération du montant du salaire de base (vaut 0 tant que les données chargent)
+    const salaryAmount = actualSalary?.amount || 0;
+
+    const restToPaid = salaryAmount - totalPaid;
+
     console.log(restToPaid);
 
     const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);

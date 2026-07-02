@@ -93,13 +93,16 @@ class SalaryService {
     async getSalariesByUser(id: number): Promise<Salary[]> {
         const allSalaries = await this.getSalaries();
         const result = allSalaries.filter((salary) => salary.fk_user === id);
+        if(result.length === 0) {
+            throw new Error("[Get Salaries By User error]")
+        }
         return result;
     }
 
-    async getSalaryByUserAndAmount(id: number, amount: number): Promise<Salary> {
+    async getSalaryByUserAndAmount(id: number, amount: number): Promise<Salary | null> {
         const userSalaries = await this.getSalariesByUser(id);
-        const result = userSalaries.filter((salary) => salary.amount === amount);
-        return result[0];
+        const result = userSalaries.find((salary) => salary.amount === amount);
+        return result ?? null;
     }
 
     async updateSalary(idOrRefExt: number, newValues: Partial<Salary>): Promise<Salary> {

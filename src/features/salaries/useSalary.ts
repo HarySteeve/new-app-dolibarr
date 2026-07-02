@@ -40,7 +40,7 @@ export const useGetSalariesByUser = (id: number) => {
 }
 
 export const useGetSalariesByUserAndAmount = (id: number, amount: number) => {
-    return useQuery<Salary, Error>({
+    return useQuery<Salary | null, Error>({
         queryKey: [...SALARIES_KEY, "users", "salary", id],
         queryFn: () => salaryService.getSalaryByUserAndAmount(id, amount),
     });
