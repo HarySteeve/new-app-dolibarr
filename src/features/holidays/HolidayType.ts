@@ -1,7 +1,7 @@
 export interface Holiday {
     id?: number,
     label: string,
-    isRecusing: string,
+    isRecusing: boolean,
     day: number,
     month: number,
     specificYear?: number,

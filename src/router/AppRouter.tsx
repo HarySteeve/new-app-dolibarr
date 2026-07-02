@@ -8,6 +8,7 @@ import ListUsers from "@/features/users/crud/ListUsers";
 import ListSalaries from "@/features/salaries/crud/ListSalaries";
 import CreateSalary from "@/features/salaries/crud/CreateSalary";
 import Dashboard from "@/features/dashboard/Dashboard";
+import CreateHoliday from "@/features/holidays/crud/CreateHoliday";
 
 const AppRouter = () => {
   return (
@@ -23,6 +24,8 @@ const AppRouter = () => {
                 <Route path="/users" element={<ListUsers />} />
                 <Route path="/salaries" element={<ListSalaries />} />
                 <Route path="/salaries/create" element={<CreateSalary />} />
+
+                <Route path="/holidays/create" element={<CreateHoliday />} />
             </Route>
         </Routes>
     </BrowserRouter>

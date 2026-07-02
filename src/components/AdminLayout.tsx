@@ -17,6 +17,7 @@ export default function AdminLayout() {
         imports: false,
         users: false,
         salaires: false, 
+        joursFeries: false,
     });
 
     const userInitials = "AD";
@@ -176,6 +177,47 @@ export default function AdminLayout() {
                                             }`}
                                         >
                                             Liste Salaires
+                                        </Button>
+                                        </Link>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* MENU : JOURS FERIES */}
+                        <div className="flex flex-col gap-1">
+                            <Button
+                                variant="ghost"
+                                onClick={() => toggleMenu("joursFeries")}
+                                className="w-full justify-between hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-xs font-semibold uppercase tracking-wider text-muted-foreground px-3 py-2 h-auto"
+                            >
+                                <span>Jours feries</span>
+                                <span className={`transition-transform text-[10px] ${openMenus.joursFeries ? "rotate-90" : ""}`}>▶</span>
+                            </Button>
+                        
+                            {openMenus.joursFeries && (
+                                <div className="flex flex-col gap-1 pl-2 border-l border-sidebar-border ml-3 mt-1">
+                                    {/* {currentView === "back" && (
+                                        <Link to="/salaries/create" className="w-full">
+                                        <Button
+                                            variant={isActive("/salaries/create") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/salaries/create") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Creation Salaire
+                                        </Button>
+                                        </Link>
+                                    )} */}
+                                    {currentView === "back" && (
+                                        <Link to="/holidays/create" className="w-full">
+                                        <Button
+                                            variant={isActive("/holidays/create") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/holidays/create") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Creer jours feries
                                         </Button>
                                         </Link>
                                     )}
