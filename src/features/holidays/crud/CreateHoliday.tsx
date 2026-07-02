@@ -33,7 +33,7 @@ export default function CreateHoliday() {
     });
 
     useEffect(() => {
-        if(holiday && idHoliday !== undefined) {
+        if(holiday && !Number.isNaN(idHoliday)) {
             setFormData({
                 day: holiday.day?.toString() ?? "",
                 month: holiday.month?.toString() ?? "",
@@ -46,7 +46,7 @@ export default function CreateHoliday() {
     }, [holiday, idHoliday]);
 
     const resetForm = () => {
-        if(holiday && idHoliday !== undefined) {
+        if(holiday && !Number.isNaN(idHoliday)) {
             setFormData({
                 day: holiday.day?.toString() ?? "",
                 month: holiday.month?.toString() ?? "",
@@ -90,7 +90,7 @@ export default function CreateHoliday() {
         payloadsMinimal.isRecusing =  formData.isRecursing? true : false;
         payloadsMinimal.chome =  formData.chome? true : false;
 
-        const mutateAction = idHoliday === undefined? createHoliday : updateHoliday;
+        const mutateAction = Number.isNaN(idHoliday)? createHoliday : updateHoliday;
         mutateAction(payloadsMinimal, {
             onSuccess: (data) => {
                 // Le paramètre "data" contient ici le salaire créé avec son nouvel ID !
