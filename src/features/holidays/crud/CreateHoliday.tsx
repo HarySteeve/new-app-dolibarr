@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,14 +10,18 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import type { Holiday } from "../HolidayType";
-import { useCreateHoliday } from "../useHoliday";
-import { useNavigate } from "react-router-dom";
+import { useCreateHoliday, useGetHolidayById, useUpdateHoliday } from "../useHoliday";
+import { useNavigate, useParams } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 
 export default function CreateHoliday() {
     const navigate = useNavigate();
+    const { id } = useParams<{id: string}>();
+    const idHoliday = Number(id);
 
     const {mutate: createHoliday, isPending} = useCreateHoliday();
+    const {mutate: updateHoliday, isPending: isUpdatePending} = useUpdateHoliday();
+    const {data: holiday} = useGetHolidayById(idHoliday? idHoliday : 0);
 
     const [formData, setFormData] = useState({
         day: "",
@@ -28,19 +32,44 @@ export default function CreateHoliday() {
         chome: true // Boolean
     });
 
+    useEffect(() => {
+        if(holiday && idHoliday !== undefined) {
+            setFormData({
+                day: holiday.day?.toString() ?? "",
+                month: holiday.month?.toString() ?? "",
+                specificYear: holiday.specificYear?.toString() ?? "",
+                label: holiday.label?.toString() ?? "",
+                isRecursing: holiday.isRecusing ?? true,
+                chome: holiday.chome ?? true,
+            });
+        }
+    }, [holiday, idHoliday]);
+
     const resetForm = () => {
-        setFormData({
-            day: "",
-            month: "",
-            specificYear: "",
-            label: "",
-            isRecursing: true,
-            chome: true,
-        });
+        if(holiday && idHoliday !== undefined) {
+            setFormData({
+                day: holiday.day?.toString() ?? "",
+                month: holiday.month?.toString() ?? "",
+                specificYear: holiday.specificYear?.toString() ?? "",
+                label: holiday.label?.toString() ?? "",
+                isRecursing: holiday.isRecusing ?? true,
+                chome: holiday.chome ?? true,
+            });
+        } else {
+            setFormData({
+                day: "",
+                month: "",
+                specificYear: "",
+                label: "",
+                isRecursing: true,
+                chome: true,
+            });
+        }
     }
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         const payloadsMinimal: Holiday = {
+            id: idHoliday,
             day: 0,
             month: 0,
             specificYear: 0,
@@ -60,11 +89,13 @@ export default function CreateHoliday() {
         }
         payloadsMinimal.isRecusing =  formData.isRecursing? true : false;
         payloadsMinimal.chome =  formData.chome? true : false;
-        createHoliday(payloadsMinimal, {
+
+        const mutateAction = idHoliday === undefined? createHoliday : updateHoliday;
+        mutateAction(payloadsMinimal, {
             onSuccess: (data) => {
                 // Le paramètre "data" contient ici le salaire créé avec son nouvel ID !
-                console.log("Jours ferie créé avec succès dans Sqlite :", data);
-                // navigate("/salaries")
+                console.log("Success :", data);
+                navigate("/holidays")
                 // C'est ici que vous mettez vos actions de fin :
                 // - Rediriger l'utilisateur
                 // - Afficher un toast de succès
@@ -77,6 +108,14 @@ export default function CreateHoliday() {
             }
         });
     };
+
+    // Déterminer si une requête est en cours (création OU modification)
+    const isSaving = idHoliday !== undefined ? isUpdatePending : isPending;
+
+    // Déterminer le texte du bouton selon le contexte
+    const buttonText = idHoliday !== undefined 
+        ? (isSaving ? "En cours de modification..." : "Enregistrer les modifications")
+        : (isSaving ? "En cours d'enregistrement..." : "Créer");
 
     return (
         <div className="flex flex-col gap-6">
@@ -194,7 +233,7 @@ export default function CreateHoliday() {
                             Annuler
                         </Button>
                         <Button type="submit">
-                            {isPending ? "En cour d'enregistement...." : "Creer"}
+                            {buttonText}
                         </Button>
                     </div>
                 </form>

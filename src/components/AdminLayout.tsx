@@ -210,14 +210,14 @@ export default function AdminLayout() {
                                         </Link>
                                     )} */}
                                     {currentView === "back" && (
-                                        <Link to="/holidays/create" className="w-full">
+                                        <Link to="/holidays/" className="w-full">
                                         <Button
-                                            variant={isActive("/holidays/create") ? "secondary" : "ghost"}
+                                            variant={isActive("/holidays/") ? "secondary" : "ghost"}
                                             className={`w-full justify-start h-9 text-sm px-3 ${
-                                                isActive("/holidays/create") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                                isActive("/holidays/") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
                                             }`}
                                         >
-                                            Creer jours feries
+                                            Liste jours feries
                                         </Button>
                                         </Link>
                                     )}

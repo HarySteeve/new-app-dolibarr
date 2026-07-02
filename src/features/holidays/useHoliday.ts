@@ -34,9 +34,9 @@ export const useCreateHoliday = () => {
 export const useUpdateHoliday = () => {
     const queryClient = useQueryClient();
 
-    return useMutation<Holiday, Error, {id: number, payload: Holiday}>({
-        mutationFn: async ({id, payload}) => {
-            const holiday = await holidayService.updateHolliday(id, payload);
+    return useMutation<Holiday, Error, Holiday>({
+        mutationFn: async (payload: Holiday) => {
+            const holiday = await holidayService.updateHolliday(payload.id || 0, payload);
 
             return holiday;
         },
