@@ -90,6 +90,12 @@ class SalaryService {
         }
     }
 
+    async getSalariesByUser(id: number): Promise<Salary[]> {
+        const allSalaries = await this.getSalaries();
+        const result = allSalaries.filter((salary) => salary.fk_user === id);
+        return result;
+    }
+
     async updateSalary(idOrRefExt: number, newValues: Partial<Salary>): Promise<Salary> {
         let salary: Salary | null = null;
 
