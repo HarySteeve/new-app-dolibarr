@@ -12,6 +12,7 @@ import CreateHoliday from "@/features/holidays/crud/CreateHoliday";
 import ListHolidays from "@/features/holidays/crud/ListHolidays";
 import ListUsersGenerateSalaries from "@/features/salaries/crud/create-salaries-multiples/ListUsersGenerateSalaries";
 import ListUsersWtFilters from "@/features/users/crud/ListUsersWtFilters";
+import DetailPageTemplate from "@/features/_templates/DetailPageTemplate";
 
 const AppRouter = () => {
   return (
@@ -33,6 +34,8 @@ const AppRouter = () => {
                 <Route path="/holidays/create" element={<CreateHoliday />} />
                 <Route path="/holidays/" element={<ListHolidays />} />
                 <Route path="/holidays/modif/:id" element={<CreateHoliday />} />
+
+                <Route path="/DetailPageTemplate" element={<DetailPageTemplate />} />
             </Route>
         </Routes>
     </BrowserRouter>
