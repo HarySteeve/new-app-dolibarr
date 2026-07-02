@@ -3,6 +3,7 @@ import type { Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
 import { dateUtils } from "@/utils/dateUtils";
 import { userService } from "../users/userService";
 import { paymentsService } from "./payments/payementsService";
+import type { User } from "../users/UserType";
 
 class SalaryService {
     async mapToSalary(rawData: any): Promise<Salary> {
@@ -230,6 +231,14 @@ class SalaryService {
         });
 
         return Array.from(mapSalaryPerMonth.values());
+    }
+
+    async createSalaries(users: User[], payload: Salary): Promise<Salary[]> {
+        const salariesCreated: Salary[] = [];
+        for(const user of users) {
+            salariesCreated.push(await this.createSalary({...payload, fk_user: user.ref_employee}))
+        }
+        return salariesCreated;
     }
 }
 
