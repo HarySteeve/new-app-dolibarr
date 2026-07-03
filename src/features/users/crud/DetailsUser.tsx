@@ -9,7 +9,7 @@ import {
 import { ArrowLeft, Edit2, Trash2 } from "lucide-react"; // Optionnel : pour des icônes plus pros
 import { useGetUsers } from "../useUser";
 import { useParams } from "react-router-dom";
-import { useGetSalariesByUser, useGetSalariesByUserAndAmount } from "@/features/salaries/useSalary";
+import { useGetSalariesByUser } from "@/features/salaries/useSalary";
 import { useState } from "react";
 import type { Salary } from "@/features/salaries/SalaryType";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,7 +23,12 @@ export default function DetailsUser() {
 
     const { data: salaries } = useGetSalariesByUser(Number(idUser));
 
-    const actualSalary = salaries?.find((salary) => salary.amount === entity?.[0].salary || 0);
+    const actualSalary = salaries?.reduce((max, current) => {
+            const maxId = max.id ?? 0;
+            const currentId = current.id ?? 0;
+
+            return currentId > maxId ? current: max
+        }, salaries[0]);
 
     const { data: payments } = useGetPaymentsBySalary(actualSalary?.id || 0);
 
