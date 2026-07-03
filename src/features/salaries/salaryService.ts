@@ -231,17 +231,17 @@ class SalaryService {
             mapSalaryPerMonth.set(i, { year: targetYear, month: i, amount: 0 });
         }
 
-        const payments = await paymentsService.getPayments();
-        payments.map((payment) => {
-            if(!payment.datepaye) return;
+        const salaries = await salaryService.getSalaries();
+        salaries.map((salary) => {
+            if(!salary.datesp) return;
 
-            const parts = payment.datepaye.split("-");
+            const parts = salary.datesp.split("-");
             const year = Number(parts[0]);
             const month = Number(parts[1]);
 
             if(targetYear === year && mapSalaryPerMonth.has(month)) {
                 const salaryPerMonth = mapSalaryPerMonth.get(month)!;
-                salaryPerMonth.amount += payment.amount || 0;
+                salaryPerMonth.amount += salary.amount || 0;
             }
         });
 
