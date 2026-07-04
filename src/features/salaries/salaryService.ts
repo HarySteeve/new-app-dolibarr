@@ -205,23 +205,43 @@ class SalaryService {
         }
     }
 
+    // async getAmountSalaryPerGender(): Promise<SalaryPerGender[]> {
+    //     const users = await userService.getUsers();
+    //     const salariesPerGender: SalaryPerGender[] = [];
+
+    //     const usersMale = users.filter((user) => user.gender === "homme");
+    //     salariesPerGender.push({
+    //         gender: "homme",
+    //         amount: usersMale.reduce((sum, user) => sum + (user.salary || 0), 0)
+    //     });
+
+    //     const userFemale = users.filter((user) => user.gender === "femme");
+    //     salariesPerGender.push({
+    //         gender: "femme",
+    //         amount: userFemale.reduce((sum, user) => sum + (user.salary || 0), 0)
+    //     });
+
+    //     return salariesPerGender;
+    // }
+
     async getAmountSalaryPerGender(): Promise<SalaryPerGender[]> {
-        const users = await userService.getUsers();
-        const salariesPerGender: SalaryPerGender[] = [];
+        const allSalaries = await this.getSalaries();
+        const mapSalariesPerGender = new Map<string, SalaryPerGender>();
+        mapSalariesPerGender.set("homme", { gender: "homme", amount: 0 });
+        mapSalariesPerGender.set("femme", { gender: "femme", amount: 0 });
 
-        const usersMale = users.filter((user) => user.gender === "homme");
-        salariesPerGender.push({
-            gender: "homme",
-            amount: usersMale.reduce((sum, user) => sum + (user.salary || 0), 0)
-        });
+        for(const salary of allSalaries) {
+            const user = await userService.getUsers({id: salary.fk_user});
+            if(user[0] && user[0].gender === "homme") {
+                const salaryMale = mapSalariesPerGender.get("homme")!;
+                salaryMale.amount += salary.amount;
+            } else {
+                const salaryFemale = mapSalariesPerGender.get("femme")!;
+                salaryFemale.amount += salary.amount;
+            }
+        }
 
-        const userFemale = users.filter((user) => user.gender === "femme");
-        salariesPerGender.push({
-            gender: "femme",
-            amount: userFemale.reduce((sum, user) => sum + (user.salary || 0), 0)
-        });
-
-        return salariesPerGender;
+        return Array.from(mapSalariesPerGender.values());
     }
 
     async getSalaryPerMonth(targetYear: number): Promise<SalaryPerMonth[]> {
