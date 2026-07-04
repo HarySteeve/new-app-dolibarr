@@ -18,6 +18,7 @@ import { usePurgeAllSalaryPayments } from '../salaries/payments/usePayments';
 // Types
 import type { UserParsed } from '@features/users/UserType';
 import type { SalaryPaymentsInterface } from '../salaries/salaryPayments';
+import { usePurgeHolidays } from '../holidays/useHoliday';
 
 interface LogMessage {
     timestamp: string;
@@ -48,7 +49,9 @@ export const GlobalImport: React.FC = () => {
     const { mutateAsync: triggerPurgeAllSalaries, isPending: isSalariesPurging } = usePurgeAllSalary();
     const { mutateAsync: triggerPurgeAllSalaryPayments, isPending: isSalaryPaymentsPurging } = usePurgeAllSalaryPayments();
 
-    const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging;
+    const { mutateAsync: triggerPurgeHolidays, isPending: isHolidaysPending } = usePurgeHolidays();
+
+    const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging || isHolidaysPending;
 
     const addLog = (message: string, type: 'info' | 'success' | 'warning' | 'error' = 'info') => {
         const now = new Date().toLocaleTimeString();
@@ -177,6 +180,7 @@ export const GlobalImport: React.FC = () => {
 
             await triggerPurgeAllSalaryPayments();
             await triggerPurgeAllSalaries();
+            await triggerPurgeHolidays();
             handleClearInterfaceStates();
             addLog("Purge terminée avec succès. Base de données Dolibarr nettoyée.", "success");
             

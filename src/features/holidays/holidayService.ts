@@ -49,6 +49,14 @@ class HolidayService {
             throw new Error("[Delete Holiday Error]: " + response.error);
         }
     }
+
+    async purgeHolidays(): Promise<void> {
+        const response = await springFetchGet(`/holidays/purge`);
+
+        if(!response.success) {
+            throw new Error("[Purge Holidays Error]: " + response.error);
+        }
+    }
 }
 
 export const holidayService = new HolidayService();

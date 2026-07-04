@@ -58,3 +58,14 @@ export const useDeleteHoliday = () => {
         }
     });
 }
+
+export const usePurgeHolidays = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<void, Error>({
+        mutationFn: () => holidayService.purgeHolidays(),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: ["Holidays"]});
+        }
+    });
+}
