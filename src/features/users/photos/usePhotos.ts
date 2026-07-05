@@ -10,7 +10,18 @@ export const useProcessZipImages = () => {
     return useMutation<PhotosPost[], Error, File>({
         mutationFn: (file) => photosService.processZipImages(file),
         onSuccess: () => {
-            queryClient.invalidateQueries({queryKey: IMPORT_ZIP_KEY})
+            queryClient.invalidateQueries({queryKey: IMPORT_ZIP_KEY});
         },
+    });
+}
+
+export const useCreatePhotos = () => {
+    const queryClient = useQueryClient();
+    
+    return useMutation<PhotosPost, Error, PhotosPost>({
+        mutationFn: (payload) => photosService.create(payload),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: IMPORT_ZIP_KEY});
+        }
     });
 }

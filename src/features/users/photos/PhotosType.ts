@@ -1,10 +1,12 @@
 export interface PhotosPost {
+    id?: number,
     filename: string,
     modulepart: string,
     subdir: string,
     filecontent: string,
     fileencoding: string,
     overwriteifexists: boolean,
+    refUser?: number,
 }
 
 export interface PhotosGet {

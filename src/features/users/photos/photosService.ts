@@ -1,3 +1,5 @@
+import { apiFetchPost } from "@/api/dolibarrApi";
+import { userService } from "../userService";
 import type { PhotosPost } from "./PhotosType";
 import JSZip from "jszip";
 
@@ -33,6 +35,7 @@ class PhotosService {
                         filecontent: base64Content,
                         fileencoding: "base64",
                         overwriteifexists: true,
+                        refUser: Number(partsFilename[0]),
                     });
                 });
 
@@ -45,6 +48,26 @@ class PhotosService {
         } catch (error) {
             console.error("Erreur ZIP :", error);
             throw new Error("Impossible de lire le fichier ZIP.");
+        }
+    }
+
+    async create(payload: PhotosPost): Promise<PhotosPost> {
+        try {
+            const { refUser, ...intermediatePayload  } = payload
+            const user = await userService.getUsers({ref_employee: payload.refUser})
+
+            const finalPayload: PhotosPost = { ...intermediatePayload, subdir: `${user[0].id}/photos` };
+            const response = await apiFetchPost<number>(`/documents/upload`, finalPayload);
+
+            if(!response.success || !response.data) {
+                throw new Error("Erruer envoie POST photos: " + response.error);
+            }
+
+            const newId = response.data;
+
+            return { ...finalPayload, id: newId };
+        } catch (error) {
+            throw new Error("[Erreur Create Photos]: " + error)
         }
     }
 }
