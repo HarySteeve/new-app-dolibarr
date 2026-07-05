@@ -1,7 +1,8 @@
-import { apiFetchPost } from "@/api/dolibarrApi";
+import { apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
 import { userService } from "../userService";
 import type { PhotosPost } from "./PhotosType";
 import JSZip from "jszip";
+import type { User } from "../UserType";
 
 class PhotosService {
     async processZipImages(zipFile: File): Promise<PhotosPost[]> {
@@ -62,6 +63,12 @@ class PhotosService {
 
             if(!response.success || !response.data) {
                 throw new Error("Erruer envoie POST photos: " + response.error);
+            }
+
+            const responseUser = await apiFetchPut<User>(`/users/${user[0].id}`, { photo: "photo.png" });
+
+            if(!responseUser.success || !responseUser.data) {
+                throw new Error("Erruer Modification PUT attribut photo user: " + response.error);
             }
 
             const newId = response.data;
