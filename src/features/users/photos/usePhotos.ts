@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { PhotosPost } from "./PhotosType";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { PhotosGet, PhotosPost } from "./PhotosType";
 import { photosService } from "./photosService";
 
 export const IMPORT_ZIP_KEY = ["images", "import-zip"];
+export const PHOTOS_GET = ["images"];
 
 export const useProcessZipImages = () => {
     const queryClient = useQueryClient();
@@ -31,5 +32,13 @@ export const useCreatePhotos = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: IMPORT_ZIP_KEY});
         }
+    });
+}
+
+export const useGetPhotos = (idUser: number) => {
+    return useQuery<PhotosGet, Error>({
+        queryFn: () => photosService.get(idUser),
+        queryKey: [...PHOTOS_GET, idUser],
+        enabled: idUser !== undefined,
     });
 }

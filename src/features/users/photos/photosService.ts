@@ -1,6 +1,6 @@
-import { apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
+import { apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
 import { userService } from "../userService";
-import type { PhotosPost } from "./PhotosType";
+import type { PhotosGet, PhotosPost } from "./PhotosType";
 import JSZip from "jszip";
 import type { User } from "../UserType";
 
@@ -77,6 +77,17 @@ class PhotosService {
         } catch (error) {
             throw new Error("[Erreur Create Photos]: " + error)
         }
+    }
+
+    async get(idUser: number): Promise<PhotosGet> {
+        const parameters = `?modulepart=user&original_file=${idUser}/photos/photo.png`;
+        const response = await apiFetchGet<PhotosGet>(`/documents/download${encodeURIComponent(parameters)}`);
+
+        if(!response.success || !response.data) {
+            throw new Error("[Erreur Get Photos User]: " + response.error);
+        }
+
+        return response.data;
     }
 }
 
