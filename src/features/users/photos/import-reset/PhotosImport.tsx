@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { photosService } from '../photosService';
 import type { PhotosPost } from '../PhotosType';
+import { usePurgePhotos } from '../usePhotos';
 
 interface UserImportProps {
     parsedPhotos: PhotosPost[];
@@ -23,7 +24,7 @@ export const PhotosImport: React.FC<UserImportProps> = ({
     onSingleImportTrigger,
 }) => {
     const [loading, setLoading] = useState(false);
-    // const { mutateAsync: purgeUsers, isPending: isUsersPurging } = usePurgeAllUsers();
+    const { mutateAsync: purgePhotos, isPending: isPhotosPurging } = usePurgePhotos();
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -53,25 +54,25 @@ export const PhotosImport: React.FC<UserImportProps> = ({
     };
 
     // TODO: add function handle purge users
-    // const handlePurgeUsers = async () => {
-    //     try {
-    //         const confirmFirst = window.confirm(
-    //             "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT tous les users importés de Dolibarr ?"
-    //         );
+    const handlePurgePhotos = async () => {
+        try {
+            const confirmFirst = window.confirm(
+                "⚠️ ATTENTION : Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT tous les photos importés de Dolibarr ?"
+            );
         
-    //         if (!confirmFirst) return;
+            if (!confirmFirst) return;
             
-    //         await purgeUsers()
+            await purgePhotos()
 
-    //         alert("User purges avec succes");
+            alert("Photos purges avec succes");
 
-    //         const fileInput = document.getElementById("user-csv-file") as HTMLInputElement;
-    //         if(fileInput) fileInput.value = "";
+            const fileInput = document.getElementById("user-csv-file") as HTMLInputElement;
+            if(fileInput) fileInput.value = "";
 
-    //     } catch (error: any) {
-    //         console.log("Erreur lors de la suppression individuel d'User: " + error.message);
-    //     }
-    // }
+        } catch (error: any) {
+            console.log("Erreur lors de la suppression individuel de photos: " + error.message);
+        }
+    }
 
     return (
         <Card className="w-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
@@ -161,8 +162,8 @@ export const PhotosImport: React.FC<UserImportProps> = ({
                     <Button
                         type="button"
                         variant="destructive"
-                        // onClick={handlePurgeUsers}
-                        // disabled={isUsersPurging || isProcessing}
+                        onClick={handlePurgePhotos}
+                        disabled={isPhotosPurging || isProcessing}
                         className="w-full h-8 text-[11px] font-semibold bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-950/20 dark:text-red-400 dark:hover:bg-red-950/40 border border-transparent"
                     >
                         Purger les états locaux Utilisateurs

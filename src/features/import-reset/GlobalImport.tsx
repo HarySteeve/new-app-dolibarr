@@ -21,7 +21,7 @@ import type { SalaryPaymentsInterface } from '../salaries/salaryPayments';
 import { usePurgeHolidays } from '../holidays/useHoliday';
 import type { PhotosPost } from '../users/photos/PhotosType';
 import { PhotosImport } from '../users/photos/import-reset/PhotosImport';
-import { useCreatePhotos } from '../users/photos/usePhotos';
+import { useCreatePhotos, usePurgePhotos } from '../users/photos/usePhotos';
 
 interface LogMessage {
     timestamp: string;
@@ -60,8 +60,9 @@ export const GlobalImport: React.FC = () => {
     const { mutateAsync: triggerPurgeHolidays, isPending: isHolidaysPending } = usePurgeHolidays();
 
     const { mutateAsync: triggerPhotosImport } = useCreatePhotos();
+    const { mutateAsync: triggerPurgePhotos, isPending: isPhotosPurging } = usePurgePhotos();
 
-    const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging || isHolidaysPending;
+    const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging || isHolidaysPending || isPhotosPurging;
 
     const addLog = (message: string, type: 'info' | 'success' | 'warning' | 'error' = 'info') => {
         const now = new Date().toLocaleTimeString();
@@ -232,6 +233,7 @@ export const GlobalImport: React.FC = () => {
             await triggerPurgeAllSalaryPayments();
             await triggerPurgeAllSalaries();
             await triggerPurgeHolidays();
+            await triggerPurgePhotos();
             handleClearInterfaceStates();
             addLog("Purge terminée avec succès. Base de données Dolibarr nettoyée.", "success");
             

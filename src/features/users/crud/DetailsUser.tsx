@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { ArrowLeft, Edit2, Trash2 } from "lucide-react"; // Optionnel : pour des icônes plus pros
 import { useGetUsers } from "../useUser";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useGetSalariesByUser } from "@/features/salaries/useSalary";
 import { useState } from "react";
 import type { Salary } from "@/features/salaries/SalaryType";
@@ -19,6 +19,7 @@ import { useGetPaymentsBySalary } from "@/features/salaries/payments/usePayments
 import { UserAvatar } from "../components/UserAvatar";
 
 export default function DetailsUser() {
+    const navigate = useNavigate();
     const { idUser } = useParams<{ idUser: string }>(); 
     const {data: entity} = useGetUsers({id: Number(idUser)});
 
@@ -56,7 +57,7 @@ export default function DetailsUser() {
             {/* Header ultra-optimisé en hauteur */}
             {/* Modifiez cette section dans votre return principal */}
             <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button onClick={() => navigate(-1)} variant="ghost" size="icon" className="h-8 w-8">
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 

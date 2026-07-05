@@ -95,7 +95,7 @@ class PhotosService {
             const allUsers = await userService.getUsers();
             const ids: number[] = [];
             for(const user of allUsers) {
-                const response = await apiFetchDelete(`/documents`);
+                const response = await apiFetchDelete(`/documents?modulepart=user&original_file=${user.id}/photos/photo.png`);
 
                 if(!response.success) {
                     throw new Error(`Erreur Suppression Photo pour l'user (${user.id})${user.login}: ${response.error}`);
