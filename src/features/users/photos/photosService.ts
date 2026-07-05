@@ -1,4 +1,4 @@
-import { apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
+import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
 import { userService } from "../userService";
 import type { PhotosGet, PhotosPost } from "./PhotosType";
 import JSZip from "jszip";
@@ -88,6 +88,26 @@ class PhotosService {
         }
 
         return {...response.data, refUser: idUser};
+    }
+
+    async purge(): Promise<number[]> {
+        try {
+            const allUsers = await userService.getUsers();
+            const ids: number[] = [];
+            for(const user of allUsers) {
+                const response = await apiFetchDelete(`/documents`);
+
+                if(!response.success) {
+                    throw new Error(`Erreur Suppression Photo pour l'user (${user.id})${user.login}: ${response.error}`);
+                }
+
+                ids.push(user.id || 0);
+            }   
+            console.log("Purge Termine");
+            return ids;
+        } catch (error) {
+            throw new Error("[Purge Photos Erreur]: " + error);
+        }
     }
 }
 

@@ -42,3 +42,14 @@ export const useGetPhotos = (idUser: number) => {
         enabled: idUser !== undefined,
     });
 }
+
+export const usePurgePhotos = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<number[], Error>({
+        mutationFn: () => photosService.purge(),
+        onSuccess: (data) => {
+            data.map((id) => queryClient.invalidateQueries({queryKey: [...PHOTOS_GET, id]}))
+        }
+    });
+}

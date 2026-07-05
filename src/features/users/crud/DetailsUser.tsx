@@ -65,7 +65,7 @@ export default function DetailsUser() {
                     {/* ✨ Insertion de la photo via l'idUser de l'URL */}
                     {idUser && (
                         <div className="scale-110"> {/* Légèrement plus grand pour la page détail */}
-                            <UserAvatar userId={Number(idUser)} login={entity?.[0].login || "User"} size="xl" />
+                            <UserAvatar userId={Number(idUser)} login={entity?.[0].login || "User"} size="lg" />
                         </div>
                     )}
 
