@@ -80,14 +80,14 @@ class PhotosService {
     }
 
     async get(idUser: number): Promise<PhotosGet> {
-        const parameters = `?modulepart=user&original_file=${idUser}/photos/photo.png`;
-        const response = await apiFetchGet<PhotosGet>(`/documents/download${encodeURIComponent(parameters)}`);
+        const parameters = `modulepart=user&original_file=${idUser}/photos/photo.png`;
+        const response = await apiFetchGet<PhotosGet>(`/documents/download?${parameters}`);
 
         if(!response.success || !response.data) {
             throw new Error("[Erreur Get Photos User]: " + response.error);
         }
 
-        return response.data;
+        return {...response.data, refUser: idUser};
     }
 }
 

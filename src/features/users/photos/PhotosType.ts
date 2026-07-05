@@ -10,6 +10,7 @@ export interface PhotosPost {
 }
 
 export interface PhotosGet {
+    refUser?: number,
     filename: string,
     "content-type": string,
     filesize: number,

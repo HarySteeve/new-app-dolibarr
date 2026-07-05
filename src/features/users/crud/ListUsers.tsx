@@ -19,6 +19,7 @@ import { useGetUsers } from "../useUser";
 import { useState } from "react";
 import type { UserSearchCriteria } from "../UserType";
 import UserFilters from "../components/UserFilters";
+import { UserAvatar } from "../components/UserAvatar";
 
 export default function ListUsers() {
     const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
@@ -82,7 +83,15 @@ export default function ListUsers() {
                                     <TableRow key={row.id}>
                                         <TableCell>{row.id}</TableCell>
                                         <TableCell className="font-medium">{row.ref_employee}</TableCell>
-                                        <TableCell>{row.login}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                {/* On passe l'ID de l'utilisateur pour qu'il récupère sa photo de manière indépendante */}
+                                                {row.id && <UserAvatar userId={row.id} login={row.login} />}
+                                                
+                                                {/* L'identifiant textuel */}
+                                                <span className="font-medium">{row.login}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{row.lastname}</TableCell>
                                         <TableCell>{row.gender}</TableCell>
                                         <TableCell>{row.weeklyhours}</TableCell>

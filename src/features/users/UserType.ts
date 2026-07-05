@@ -1,3 +1,5 @@
+import type { PhotosGet } from "./photos/PhotosType";
+
 export interface User {
     id?: number,
     ref_employee: number,
@@ -12,6 +14,7 @@ export interface User {
     pass_crypted?: string,
     pass?: string,
     salary?: number,
+    photo?: PhotosGet,
 }
 
 export interface UserParsed {
