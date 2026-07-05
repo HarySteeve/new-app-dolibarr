@@ -19,21 +19,36 @@ export const useProcessZipImages = () => {
 export const useCreatePhotos = () => {
     const queryClient = useQueryClient();
     
-    return useMutation<PhotosPost[], Error, PhotosPost[]>({
-        mutationFn: async (payloads) => {
+    return useMutation<
+        PhotosPost[], 
+        Error, 
+        { payloads: PhotosPost[]; onProgress?: (progress: number) => void }
+    >({
+        mutationFn: async ({ payloads, onProgress }) => {
             const createdPhotos: PhotosPost[] = [];
+            const batchSize = 5;
+            const total = payloads.length;
 
-            for(const payload of payloads) {
-                const newPhotos = await photosService.create(payload);
-                createdPhotos.push(newPhotos);
+            for (let i = 0; i < total; i += batchSize) {
+                const batch = payloads.slice(i, i + batchSize);
+                
+                const results = await Promise.all(
+                    batch.map(payload => photosService.create(payload))
+                );
+                createdPhotos.push(...results);
+
+                if (onProgress) {
+                    const progress = Math.round((Math.min(i + batchSize, total) / total) * 100);
+                    onProgress(progress);
+                }
             }
             return createdPhotos;
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({queryKey: IMPORT_ZIP_KEY});
+            queryClient.invalidateQueries({ queryKey: IMPORT_ZIP_KEY });
         }
     });
-}
+};
 
 export const useGetPhotos = (idUser: number) => {
     return useQuery<PhotosGet, Error>({

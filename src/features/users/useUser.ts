@@ -12,19 +12,35 @@ export const useGetUsers = (criteria?: UserSearchCriteria) => {
 export const useCreateUser = () => {
     const queryClient = useQueryClient();
 
-    return useMutation<User[], Error, UserParsed[]>({
-        mutationFn: async (payloads: UserParsed[]) => {
+    return useMutation<
+        User[], 
+        Error, 
+        { payloads: UserParsed[]; onProgress?: (progress: number) => void } // Variables de mutation adaptées
+    >({
+        mutationFn: async ({ payloads, onProgress }) => {
             const createdUsers: User[] = [];
+            const batchSize = 5;
+            const total = payloads.length;
 
-            for(const payload of payloads) {
-                const newUser = await userService.createUser(payload);
-                createdUsers.push(newUser);
+            for (let i = 0; i < total; i += batchSize) {
+                const batch = payloads.slice(i, i + batchSize);
+                
+                // Exécution du lot en parallèle
+                const results = await Promise.all(
+                    batch.map(payload => userService.createUser(payload))
+                );
+                createdUsers.push(...results);
+
+                // Notification de la progression réelle
+                if (onProgress) {
+                    const progress = Math.round((Math.min(i + batchSize, total) / total) * 100);
+                    onProgress(progress);
+                }
             }
-
             return createdUsers;
         },  
         onSuccess: () => {
-            queryClient.invalidateQueries({queryKey: ['users']});
+            queryClient.invalidateQueries({ queryKey: ['users'] });
         },
     });
 };

@@ -50,7 +50,7 @@ export default function Dashboard() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-1">
-                        <div className="text-2xl font-semibold">{salaryMale?.[0].amount}</div>
+                        <div className="text-2xl font-semibold">{salaryMale?.[0].amount.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</div>
                         {/* <p className="text-sm text-muted-foreground">+12% ce mois</p> */}
                     </CardContent>
                 </Card>
@@ -62,7 +62,7 @@ export default function Dashboard() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-1">
-                        <div className="text-2xl font-semibold">{salaryFemale?.[0].amount}</div>
+                        <div className="text-2xl font-semibold">{salaryFemale?.[0].amount.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</div>
                         {/* <p className="text-sm text-muted-foreground">5 urgents</p> */}
                     </CardContent>
                 </Card>

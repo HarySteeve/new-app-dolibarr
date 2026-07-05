@@ -96,12 +96,12 @@ export const GlobalImport: React.FC = () => {
         addLog(`[Users] Lancement de l'importation (${usersToImport.length} comptes)...`, "info");
 
         try {
-            // Simulation/Suivi de progression par batchs ou complet
-            setUserProgress(50);
-            const result = await triggerUserImport(usersToImport);
-            setUserProgress(100);
+            // Appelle le hook en passant le tableau ET le callback de progression
+            const result = await triggerUserImport({
+                payloads: usersToImport,
+                onProgress: (progress) => setUserProgress(progress) // Augmente petit à petit de 0 à 100
+            });
 
-            // Génération dynamique du rapport de succès
             const reports = result.map(u => ({
                 title: `${u.lastname} (${u.login})`,
                 details: `Compte v2 créé avec succès. Heures hebdo : ${u.weeklyhours}h`,
@@ -129,12 +129,11 @@ export const GlobalImport: React.FC = () => {
         addLog(`[SalaryPayments] Lancement de l'importation (${salaryPaymentsToImport.length} salary-payments)...`, "info");
 
         try {
-            // Simulation/Suivi de progression par batchs ou complet
-            setsalaryPaymentsProgress(50);
-            const result = await triggerSalaryPaymentsImport(salaryPaymentsToImport);
-            setsalaryPaymentsProgress(100);
+            const result = await triggerSalaryPaymentsImport({
+                payload: salaryPaymentsToImport,
+                onProgress: (progress) => setsalaryPaymentsProgress(progress)
+            });
 
-            // Génération dynamique du rapport de succès
             const reports = result.map(sp => ({
                 title: `Salaire du ${sp.salary.dateep} au ${sp.salary.datesp}`,
                 details: `Salaire et payment v2 créé avec succès (${sp.payments.length} payments)`,
@@ -162,12 +161,11 @@ export const GlobalImport: React.FC = () => {
         addLog(`[Photos] Lancement de l'importation (${photosToImport.length} images)...`, "info");
 
         try {
-            // Simulation/Suivi de progression par batchs ou complet
-            setPhotosProgress(50);
-            const result = await triggerPhotosImport(photosToImport);
-            setPhotosProgress(100);
+            const result = await triggerPhotosImport({
+                payloads: photosToImport,
+                onProgress: (progress) => setPhotosProgress(progress)
+            });
 
-            // Génération dynamique du rapport de succès
             const reports = result.map(photo => ({
                 title: `Photos ${photo.id}`,
                 details: `Photos v2 créé avec succès (${photo.subdir})`,
