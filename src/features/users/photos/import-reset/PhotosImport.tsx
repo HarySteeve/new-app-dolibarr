@@ -42,6 +42,7 @@ export const PhotosImport: React.FC<UserImportProps> = ({
                     "modulepart": item.modulepart,
                     "subdir": item.subdir,
                     "overwriteifexists": item.overwriteifexists,
+                    "fileContent": item.filecontent,
                 }))
             );
         } catch (error) {

@@ -98,3 +98,87 @@ datev
 amounts: {
     [createdSalary]
 }
+
+j'ai plusieurs fichies csv comme ceci:
+fichier-1
+ref_employe,nom,genre,identifiant,mdp,heure_travail_semaine,poste
+1,Rakotobe,homme,rakoto1,hImsghv2pqC0,35,Comptable
+2,Rasoabe,femme,rasoa1,hImsghv2pqC0,35,Technicien
+3,Rajao,homme,rajao1,hImsghv2pqC0,30,Vente
+
+fichier-2
+ref_salaire,ref_employe,date_debut,date_fin,montant,paiement
+1,1,01/03/2026,08/03/2026,890,"{[""08/03/26"",890]}"
+2,1,02/03/2026,04/04/2026,780,"{[""08/03/26"",480],[""08/03/26"",300]}"
+3,1,02/05/2026,14/05/2026,500,"{[""08/05/26"",200]}"
+4,2,01/03/2026,08/03/2026,"677,56",
+
+j'ai aussi une table jour ferie dans sqlite comme ceci:
+package com.example.demo.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "holiday")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Holiday {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column(nullable = false)
+    String label;
+
+    @Column(nullable = false)
+    Boolean isRecusing;
+
+    @Column(nullable = false)
+    Integer day;
+
+    @Column(nullable = false)
+    Integer month;
+
+    Integer specificYear;
+
+    @Column(nullable = false)
+    Boolean chome;
+}
+
+dernierement, dans mon projet, on m'a demande de faire ces fonctionnalites:
+NewAPP
+Backoffice
+importer la colonne poste du fichier “import”
+ajouter une table jour férié dans sqlite
+créer un CRUD pour les jours fériés
+FrontOffice
+créer une page pour générer le salaire de plusieurs salariés en même temps
+il y a filtre qui permet de choisir les salariés
+Poste
+Genre
+Heure de travail min et max
+ensuite il y a un bouton générer salaire
+date début et date fin
+montant
+cela va générer le salaire de tous les employés sélectionnés par le filtre
+créer une page “liste salariés”, sans filtre
+créer un  lien pour chaque salairé, qui va afficher:
+les infos du salarié
+un tableau historique des salaires et les paiements correspondant
+le montant “reste à payer"
+
+Taux horraire != de chaque poste
+Miala ny weekend
+raha ao anatina jour ferie de ilay valeur ana taux horaire no fois 1.2 (raha 20% ilay majoration)
+
+omeo anah ny montant a payer pour ce n[1 -> 4] semaine pour ce mois
+

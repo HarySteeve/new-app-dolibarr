@@ -34,7 +34,7 @@ class PhotosService {
                         subdir: `${partsFilename[0]}/photos`,              // "." ou "root" pour indiquer la racine
                         filecontent: base64Content,
                         fileencoding: "base64",
-                        overwriteifexists: true,
+                        overwriteifexists: 1,
                         refUser: Number(partsFilename[0]),
                     });
                 });
@@ -54,6 +54,7 @@ class PhotosService {
     async create(payload: PhotosPost): Promise<PhotosPost> {
         try {
             const { refUser, ...intermediatePayload  } = payload
+            console.log(intermediatePayload);
             const user = await userService.getUsers({ref_employee: payload.refUser})
 
             const finalPayload: PhotosPost = { ...intermediatePayload, subdir: `${user[0].id}/photos` };

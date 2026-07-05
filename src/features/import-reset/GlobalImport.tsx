@@ -21,6 +21,7 @@ import type { SalaryPaymentsInterface } from '../salaries/salaryPayments';
 import { usePurgeHolidays } from '../holidays/useHoliday';
 import type { PhotosPost } from '../users/photos/PhotosType';
 import { PhotosImport } from '../users/photos/import-reset/PhotosImport';
+import { useCreatePhotos } from '../users/photos/usePhotos';
 
 interface LogMessage {
     timestamp: string;
@@ -44,6 +45,9 @@ export const GlobalImport: React.FC = () => {
     const [salaryPaymentsReport, setsalaryPaymentsReport] = useState<any[]>([]);
 
     const [parsedPhotos, setParsedPhotos] = useState<PhotosPost[]>([]);
+    const [photosIsProcessing, setPhotosIsProcessing] = useState(false);
+    const [photosProgress, setPhotosProgress] = useState(0);
+    const [photosReport, setPhotosReport] = useState<any[]>([]);
 
     // --- INSTANCIATION DU HOOK TANSTACK QUERY (USERS) --- ETC
     const { mutateAsync: triggerUserImport } = useCreateUser();
@@ -54,6 +58,8 @@ export const GlobalImport: React.FC = () => {
     const { mutateAsync: triggerPurgeAllSalaryPayments, isPending: isSalaryPaymentsPurging } = usePurgeAllSalaryPayments();
 
     const { mutateAsync: triggerPurgeHolidays, isPending: isHolidaysPending } = usePurgeHolidays();
+
+    const { mutateAsync: triggerPhotosImport } = useCreatePhotos();
 
     const isAnyResetting = isUserPurging || isSalariesPurging || isSalaryPaymentsPurging || isHolidaysPending;
 
@@ -147,6 +153,39 @@ export const GlobalImport: React.FC = () => {
         }
     };
 
+    const executePhotosImport = async (photosToImport: PhotosPost[]): Promise<boolean> => {
+        if (photosToImport.length === 0) return false;
+        setPhotosIsProcessing(true);
+        setPhotosProgress(0);
+        setPhotosReport([]);
+        addLog(`[Photos] Lancement de l'importation (${photosToImport.length} images)...`, "info");
+
+        try {
+            // Simulation/Suivi de progression par batchs ou complet
+            setPhotosProgress(50);
+            const result = await triggerPhotosImport(photosToImport);
+            setPhotosProgress(100);
+
+            // Génération dynamique du rapport de succès
+            const reports = result.map(photo => ({
+                title: `Photos ${photo.id}`,
+                details: `Photos v2 créé avec succès (${photo.subdir})`,
+                status: 'success'
+            }));
+
+            setPhotosReport(reports);
+            addLog(`[Photos] Importation achevée : ${reports.length} images importees.`, "success");
+            return true;
+        } catch (error: any) {
+            setPhotosProgress(0);
+            setPhotosReport([{ title: "Erreur globale", details: error.message, status: "error" }]);
+            addLog(`[Photos] Échec critique : ${error.message}`, "error");
+            return false;
+        } finally {
+            setPhotosIsProcessing(false);
+        }
+    };
+
     // --- BATCH SEQUENTIEL GLOBAL COMPLETÉ ---
     const handleTriggerAllImports = async () => {
         addLog("=== DÉMARRAGE DE L'INJECTION GLOBALE SEQUENTIELLE ===", "info");
@@ -164,6 +203,12 @@ export const GlobalImport: React.FC = () => {
                 await executeSalaryPaymentsImport(parsedSalaryPayments);
             } else {
                 addLog("Zone SalaryPayments : Aucun salaire et payment prêt. Étape ignorée.", "warning");
+            }
+
+            if(parsedPhotos.length > 0) {
+                await executePhotosImport(parsedPhotos);
+            } else {
+                addLog("Zone Photos : Aucunes photos. Étape ignorée.", "warning");
             }
 
             addLog("=== CONSOLE GLOBAL PROCESSUS TERMINÉ ===", "success");
@@ -256,10 +301,10 @@ export const GlobalImport: React.FC = () => {
                     <PhotosImport 
                         parsedPhotos={parsedPhotos}
                         onDataParsed={setParsedPhotos}
-                        isProcessing={userIsProcessing || isGlobalProcessing}
-                        progress={userProgress}
-                        importReport={userReport}
-                        onSingleImportTrigger={() => executeUserImport(parsedUsers)}
+                        isProcessing={photosIsProcessing || isGlobalProcessing}
+                        progress={photosProgress}
+                        importReport={photosReport}
+                        onSingleImportTrigger={() => executePhotosImport(parsedPhotos)}
                     />
                 </div>
 

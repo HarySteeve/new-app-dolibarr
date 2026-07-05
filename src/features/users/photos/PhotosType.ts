@@ -5,7 +5,7 @@ export interface PhotosPost {
     subdir: string,
     filecontent: string,
     fileencoding: string,
-    overwriteifexists: boolean,
+    overwriteifexists: number,
     refUser?: number,
 }
 
