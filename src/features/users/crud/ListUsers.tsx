@@ -86,7 +86,7 @@ export default function ListUsers() {
                                         <TableCell>
                                             <div className="flex items-center gap-3">
                                                 {/* On passe l'ID de l'utilisateur pour qu'il récupère sa photo de manière indépendante */}
-                                                {row.id && <UserAvatar userId={row.id} login={row.login} />}
+                                                {row.id && <UserAvatar userId={row.id} login={row.login} size="sm" />}
                                                 
                                                 {/* L'identifiant textuel */}
                                                 <span className="font-medium">{row.login}</span>

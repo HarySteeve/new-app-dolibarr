@@ -16,9 +16,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import ListPaymentsBySalary from "@/features/salaries/payments/crud/ListPaymentsBySalary";
 import { useGetPaymentsBySalary } from "@/features/salaries/payments/usePayments";
+import { UserAvatar } from "../components/UserAvatar";
 
 export default function DetailsUser() {
-    const { idUser } = useParams<{ idUser: string }>();
+    const { idUser } = useParams<{ idUser: string }>(); 
     const {data: entity} = useGetUsers({id: Number(idUser)});
 
     const { data: salaries } = useGetSalariesByUser(Number(idUser));
@@ -53,30 +54,28 @@ export default function DetailsUser() {
         <div className="flex flex-col gap-4 max-w-6xl mx-auto w-full p-2">
             
             {/* Header ultra-optimisé en hauteur */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+            {/* Modifiez cette section dans votre return principal */}
+            <div className="flex items-center gap-3">
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <ArrowLeft className="h-4 w-4" />
+                </Button>
+                
+                {/* Conteneur Flex pour aligner l'Avatar et les textes */}
                 <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
+                    {/* ✨ Insertion de la photo via l'idUser de l'URL */}
+                    {idUser && (
+                        <div className="scale-110"> {/* Légèrement plus grand pour la page détail */}
+                            <UserAvatar userId={Number(idUser)} login={entity?.[0].login || "User"} size="xl" />
+                        </div>
+                    )}
+
                     <div>
                         <div className="flex items-center gap-2">
                             <h1 className="text-xl font-bold tracking-tight">{entity?.[0].login}</h1>
-                            {/* <Badge variant="outline" className="bg-green-500/10 text-green-500 hover:bg-green-500/10 border-green-500/20 h-5">
-                                {entity.status}
-                            </Badge> */}
                         </div>
                         <p className="text-xs text-muted-foreground">ID: #{entity?.[0].ref_employee} — Profil utilisateur</p>
                     </div>
                 </div>
-
-                {/* <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <Button variant="outline" size="sm" className="gap-1.5 h-8">
-                        <Edit2 className="h-3.5 w-3.5" /> Modifier
-                    </Button>
-                    <Button variant="destructive" size="sm" className="gap-1.5 h-8">
-                        <Trash2 className="h-3.5 w-3.5" /> Supprimer
-                    </Button>
-                </div> */}
             </div>
 
             {/* Layout en grille multi-colonnes pour maximiser l'espace horizontal */}

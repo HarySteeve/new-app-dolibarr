@@ -19,6 +19,7 @@ import { useGetUsers } from "../useUser";
 import { useState } from "react";
 import type { UserSearchCriteria } from "../UserType";
 import { useNavigate } from "react-router-dom";
+import { UserAvatar } from "../components/UserAvatar";
 // import UserFilters from "../components/UserFilters";
 
 export default function ListUsersWtFilters() {
@@ -83,7 +84,15 @@ export default function ListUsersWtFilters() {
                                     <TableRow key={row.id}>
                                         <TableCell>{row.id}</TableCell>
                                         <TableCell className="font-medium">{row.ref_employee}</TableCell>
-                                        <TableCell>{row.login}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                {/* On passe l'ID de l'utilisateur pour qu'il récupère sa photo de manière indépendante */}
+                                                {row.id && <UserAvatar userId={row.id} login={row.login} size="sm" />}
+                                                
+                                                {/* L'identifiant textuel */}
+                                                <span className="font-medium">{row.login}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{row.lastname}</TableCell>
                                         <TableCell>{row.gender}</TableCell>
                                         <TableCell>{row.weeklyhours}</TableCell>
