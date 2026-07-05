@@ -19,6 +19,8 @@ import { usePurgeAllSalaryPayments } from '../salaries/payments/usePayments';
 import type { UserParsed } from '@features/users/UserType';
 import type { SalaryPaymentsInterface } from '../salaries/salaryPayments';
 import { usePurgeHolidays } from '../holidays/useHoliday';
+import type { PhotosPost } from '../users/photos/PhotosType';
+import { PhotosImport } from '../users/photos/import-reset/PhotosImport';
 
 interface LogMessage {
     timestamp: string;
@@ -40,6 +42,8 @@ export const GlobalImport: React.FC = () => {
     const [salaryPaymentsIsProcessing, setSalaryPaymentsIsProcessing] = useState(false);
     const [salaryPaymentsProgress, setsalaryPaymentsProgress] = useState(0);
     const [salaryPaymentsReport, setsalaryPaymentsReport] = useState<any[]>([]);
+
+    const [parsedPhotos, setParsedPhotos] = useState<PhotosPost[]>([]);
 
     // --- INSTANCIATION DU HOOK TANSTACK QUERY (USERS) --- ETC
     const { mutateAsync: triggerUserImport } = useCreateUser();
@@ -70,6 +74,8 @@ export const GlobalImport: React.FC = () => {
         setParsedSalaryPayments([]);
         setsalaryPaymentsReport([]);
         setsalaryPaymentsProgress(0);
+
+        setParsedPhotos([]);
 
         addLog("Interface réinitialisée. Rapports et fichiers locaux effacés.", "info");
     };
@@ -241,6 +247,15 @@ export const GlobalImport: React.FC = () => {
                     <UserImport 
                         parsedUsers={parsedUsers}
                         onDataParsed={setParsedUsers}
+                        isProcessing={userIsProcessing || isGlobalProcessing}
+                        progress={userProgress}
+                        importReport={userReport}
+                        onSingleImportTrigger={() => executeUserImport(parsedUsers)}
+                    />
+
+                    <PhotosImport 
+                        parsedPhotos={parsedPhotos}
+                        onDataParsed={setParsedPhotos}
                         isProcessing={userIsProcessing || isGlobalProcessing}
                         progress={userProgress}
                         importReport={userReport}
