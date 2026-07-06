@@ -326,6 +326,145 @@ class SalaryService {
         }
         return salariesCreated;
     }
+
+    async getIntervalleACombler(salaries: Salary[], mois: number, annee: number): Promise<Partial<Salary>[]> {
+        const results: Partial<Salary>[] = [];
+        
+        // Un mois JavaScript commence à 0 (Janvier = 0, Décembre = 11)
+        const jsMonth = mois - 1; 
+        
+        // Définir le premier et le dernier jour absolu du mois demandé
+        const startOfMonth = new Date(annee, jsMonth, 1);
+        const endOfMonth = new Date(annee, jsMonth + 1, 0); // Jour 0 du mois suivant = dernier jour du mois en cours
+
+        // 1. SÉCURITÉ & TRI : Classer impérativement les salaires du plus ancien au plus récent
+        const sortedSalaries = [...salaries].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
+
+        // Si l'utilisateur n'a aucun salaire ce mois-ci, on doit combler TOUT le mois d'un coup
+        if (sortedSalaries.length === 0) {
+            results.push({
+                datesp: this.formatDate(startOfMonth),
+                dateep: this.formatDate(endOfMonth),
+            });
+            return results;
+        }
+
+        // 2. TROU INITIAL : Est-ce que le premier salaire commence après le 1er du mois ?
+        const firstSalaryStart = new Date(sortedSalaries[0].datesp);
+        if (firstSalaryStart > startOfMonth) {
+            const gapEnd = new Date(firstSalaryStart);
+            gapEnd.setDate(gapEnd.getDate() - 1); // La veille du premier contrat
+            
+            results.push({
+                datesp: this.formatDate(startOfMonth),
+                dateep: this.formatDate(gapEnd)
+            });
+        }
+
+        // 3. TROUS INTERMÉDIAIRES : On cherche les espaces vides entre chaque contrat
+        for (let i = 0; i < sortedSalaries.length - 1; i++) {
+            const currentEnd = new Date(sortedSalaries[i].dateep);
+            const nextStart = new Date(sortedSalaries[i + 1].datesp);
+
+            // On calcule la différence en jours
+            const diffTime = nextStart.getTime() - currentEnd.getTime();
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+            // S'il y a plus de 1 jour d'écart, il y a un trou à combler !
+            if (diffDays > 1) {
+                const gapStart = new Date(currentEnd);
+                gapStart.setDate(gapStart.getDate() + 1);
+
+                const gapEnd = new Date(nextStart);
+                gapEnd.setDate(gapEnd.getDate() - 1);
+
+                results.push({
+                    datesp: this.formatDate(gapStart),
+                    dateep: this.formatDate(gapEnd)
+                });
+            }
+        }
+
+        // 4. TROU FINAL : Est-ce que le dernier salaire s'arrête avant le dernier jour du mois ?
+        const lastSalaryEnd = new Date(sortedSalaries[sortedSalaries.length - 1].dateep);
+        if (lastSalaryEnd < endOfMonth) {
+            const gapStart = new Date(lastSalaryEnd);
+            gapStart.setDate(gapStart.getDate() + 1);
+
+            results.push({
+                datesp: this.formatDate(gapStart),
+                dateep: this.formatDate(endOfMonth)
+            });
+        }
+
+        return results;
+    }
+
+    /**
+     * Fonction utilitaire pour formater proprement une Date en "YYYY-MM-DD"
+     */
+    private formatDate(date: Date): string {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    async transformInputAlea(
+        users: User[] | undefined, 
+        mois: number, 
+        annee: number, 
+        salairejournalier: number
+    ): Promise<Salary[]> {
+        
+        const results: Salary[] = [];
+        if (!users) return results;
+
+        for (const user of users) {
+            const userId = user.id || 0;
+            if (userId === 0) continue;
+
+            // 1. Récupération des salaires de l'utilisateur
+            const userSalaries = await this.getSalariesByUser(userId);
+
+            // 2. Filtrage strict sur le mois et l'année demandés
+            const salaryFiltered = userSalaries.filter((salary) => {
+                const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
+                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee;
+            });
+
+            // 3. Calcul des intervalles manquants
+            const intervallACombler = await this.getIntervalleACombler(salaryFiltered, mois, annee);
+
+            // 4. Construction des payloads de salaires d'aléa
+            for (const intervall of intervallACombler) {
+                if (!intervall.datesp || !intervall.dateep) continue;
+
+                // Calcul mathématique exact du nombre de jours inclus dans l'intervalle
+                const start = new Date(intervall.datesp);
+                const end = new Date(intervall.dateep);
+                const diffInTime = end.getTime() - start.getTime();
+                
+                // +1 pour inclure inclusivement le jour de début et de fin
+                const totalDaysInGap = Math.round(diffInTime / (1000 * 60 * 60 * 24)) + 1; 
+
+                results.push({
+                    datesp: intervall.datesp,
+                    dateep: intervall.dateep,
+                    ref_ext: 0,
+                    fk_user: userId, // Id de l'utilisateur concerné au lieu de 0
+                    label: "alea",
+                    amount: salairejournalier * totalDaysInGap, // Montant calculé
+                    paye: false,
+                    array_options: {
+                        "options_ref_externe": 0
+                    }
+                });
+            }
+        }
+
+        return results;
+    }
 }
 
 export const salaryService = new SalaryService();

@@ -20,6 +20,12 @@ class DateUtils {
         
         return `${year}-${month}-${day}`;
     }
+
+    getJoursMaxMois(annee: number, mois: number): number {
+        // Le mois est indexé à 0 (0 = janvier, 11 = décembre).
+        // En mettant le jour à 0 pour le mois (mois + 1), on obtient le dernier jour du mois précédent.
+        return new Date(annee, mois + 1, 0).getDate();
+    }
 }
 
 export const dateUtils = new DateUtils();
