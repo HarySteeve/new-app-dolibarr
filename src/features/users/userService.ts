@@ -228,7 +228,9 @@ class UserService {
      * @param endDateStr Date de fin au format "yyyy-mm-dd"
      * @returns Le nombre total d'heures travaillées (number)
      */
-    calculateTotalHoursWorked(user: User, startDateStr: string, endDateStr: string): number {
+    async calculateTotalHoursWorked(userid: number, startDateStr: string, endDateStr: string): Promise<number> {
+        const user = await this.getUsers({id: userid});
+
         const startDate = new Date(startDateStr);
         const endDate = new Date(endDateStr);
 
@@ -255,7 +257,7 @@ class UserService {
         }
 
         // Nombre d'heures travaillées par jour (ex: 35h / 5 jours = 7h par jour)
-        const hoursPerDay = user.weeklyhours / 5;
+        const hoursPerDay = user[0].weeklyhours / 5;
 
         // Total général des heures sur la période
         return businessDaysCount * hoursPerDay;

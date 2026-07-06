@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import type { Salary } from "../../SalaryType";
 import { salaryService } from "../../salaryService";
-import { useCreateSalaries } from "../../useSalary";
+import { useCreateSalariesAlea, useTransformInputAlea } from "../../useSalary";
 import { useNavigate } from "react-router-dom";
 
 export default function ListUsersGenerateSalariesAlea() {
@@ -31,14 +31,44 @@ export default function ListUsersGenerateSalariesAlea() {
     });
     
     const {data: users} = useGetUsers(activeFilters);
-    const {mutate: createSalaries} = useCreateSalaries();
+    const { mutateAsync: createAlea, isPending: isCreating } = useCreateSalariesAlea();
+    const { mutateAsync: transform, isPending } = useTransformInputAlea();
 
     const handleClickGenerateSalaries = () => {
         setIsDialogCreateSalaries(true);
     };
 
-    const handleSubmintGenerateSalaries = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmintGenerateSalaries = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        
+        try {
+            // 1. Génération locale/calcul des payloads (Salary[]) à combler
+            const generatedPayloads = await transform({
+                users, 
+                mois: Number(formDataDialog.mois), 
+                annee: Number(formDataDialog.annee), 
+                salairejournalier: Number(formDataDialog.salairejournalier)
+            });
+
+            console.log("Intervalles d'aléa calculés :", generatedPayloads);
+            
+            // 2. Envoi direct à votre nouvelle fonction de création asynchrone
+            const majorationValue = Number(formDataDialog.majoration) || 0;
+            const salariesCreated = await createAlea({ 
+                payloads: generatedPayloads, 
+                salairejournalier: Number(formDataDialog.salairejournalier),
+                majoration: majorationValue 
+            });
+
+            console.log("Salaires d'aléa enregistrés en BDD avec succès !", salariesCreated);
+
+            // 3. Nettoyage de l'UI et redirection
+            setIsDialogCreateSalaries(false);
+            navigate(`/salaries`);
+
+        } catch (error) {
+            console.error("Le processus de génération/création d'aléa a échoué :", error);
+        }
         // const minimalPayloads: Partial<Salary> = {
         //     fk_user: 0,
         //     amount: 0,

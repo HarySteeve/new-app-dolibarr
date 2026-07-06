@@ -121,3 +121,24 @@ export const useCreateSalaries = () => {
         },
     });
 }
+
+export const useTransformInputAlea = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<Salary[], Error, { users: User[] | undefined, mois: number, annee: number, salairejournalier: number }>({
+        mutationFn: ({ users, mois, annee, salairejournalier }) => 
+            salaryService.transformInputAlea(users, mois, annee, salairejournalier),
+    });
+};
+
+export const useCreateSalariesAlea = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<Salary[], Error, { payloads: Salary[]; salairejournalier: number ;majoration: number }>({
+        mutationFn: ({ payloads, salairejournalier, majoration }) => 
+            salaryService.createSalariesAlea(payloads, salairejournalier ,majoration),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: SALARIES_KEY });
+        },
+    });
+};

@@ -26,17 +26,20 @@ class SalaryService {
         };
     }
     
-    async getAmountMajore(user: User, startDateStr: string, endDateStr: string): Promise<number> {
-        const salaryAmount = user.salary || 0;
-        const userWeeklyHours = user.weeklyhours || 0;
+    async getAmountMajore(userid: number, salairejournalier: number, amount: number, startDateStr: string, endDateStr: string, majoration: number): Promise<number> {
+        const user = await userService.getUsers({id: userid});
+        let userWeeklyHours = 0;
+        if(user !== undefined) {
+            userWeeklyHours = user[0].weeklyhours;
+        }
 
         // Sécurité : si pas de salaire ou pas d'heures, pas de majoration possible
-        if (salaryAmount === 0 || userWeeklyHours === 0) {
+        if (userWeeklyHours === 0) {
             return 0;
         }
 
         // 1. Réutilisation de votre fonction pour obtenir le total d'heures normales sur la période
-        const totalContractHours = userService.calculateTotalHoursWorked(user, startDateStr, endDateStr);
+        const totalContractHours = await userService.calculateTotalHoursWorked(userid, startDateStr, endDateStr);
         
         // Si la période ne compte aucune heure de travail (ex: que du week-end), on s'arrête
         if (totalContractHours === 0) {
@@ -44,7 +47,7 @@ class SalaryService {
         }
 
         // 2. Calcul du taux horaire réel et précis pour CE contrat spécifique
-        const hourlyRate = salaryAmount / totalContractHours;
+        const hourlyRate = amount / totalContractHours;
 
         // 3. Heures théoriques pour une seule journée de travail (ex: 35h / 5 = 7h)
         const hoursPerDay = userWeeklyHours / 5;
@@ -62,13 +65,13 @@ class SalaryService {
         let totalMajorationAmount = 0;
 
         holidaysInPeriod.forEach((holiday) => {
-            const taux = holiday.tauxMajoration || 0;
+            const taux = majoration;
             
             // Valeur financière d'un jour normal avec le taux horaire de ce contrat
-            const standardDayAmount = hoursPerDay * hourlyRate;
+            // const standardDayAmount = hoursPerDay * hourlyRate;
             
             // Calcul du bonus généré par la majoration (ex: 100€ * 0.1)
-            const dayMajorationBonus = standardDayAmount * taux;
+            const dayMajorationBonus = salairejournalier * taux;
             
             totalMajorationAmount += dayMajorationBonus;
         });
@@ -76,14 +79,20 @@ class SalaryService {
         return totalMajorationAmount;
     }
 
-    async createSalary(payload: Salary): Promise<Salary> {
+    async createSalary(payload: Salary, salairejournalier?: number, majoration?: number): Promise<Salary> {
         const user = await userService.getUserByRefEmployee(payload.fk_user);
         let refExt = payload.ref_ext;
         if(payload.ref_ext === 0) {
             const salaries = await this.getSalaries();
             refExt = salaries[salaries.length - 1].ref_ext + 1;
         }
-        const finalPayload = {...payload, fk_user: user?.id, array_options: {"options_ref_externe": refExt}};
+
+        let montantMajore = 0
+        if(user) {
+            montantMajore = await this.getAmountMajore(user.id || 0, salairejournalier || 0, payload.amount, payload.datesp, payload.dateep, majoration || 0)
+        }
+
+        const finalPayload = {...payload, fk_user: user?.id, array_options: {"options_ref_externe": refExt}, amount: payload.amount + montantMajore};
         const response = await apiFetchPost<number>(`/salaries`, finalPayload);
 
         if(!response.success || !response.data) {
@@ -452,7 +461,7 @@ class SalaryService {
                     datesp: intervall.datesp,
                     dateep: intervall.dateep,
                     ref_ext: 0,
-                    fk_user: userId, // Id de l'utilisateur concerné au lieu de 0
+                    fk_user: user.ref_employee, // Id de l'utilisateur concerné au lieu de 0
                     label: "alea",
                     amount: salairejournalier * totalDaysInGap, // Montant calculé
                     paye: false,
@@ -464,6 +473,14 @@ class SalaryService {
         }
 
         return results;
+    }
+
+    async createSalariesAlea(payloads: Salary[], salairejournalier: number, majoration: number): Promise<Salary[]> {
+        const salariesCreated: Salary[] = [];
+        for(const payload of payloads) {
+            salariesCreated.push(await this.createSalary({...payload}, salairejournalier, majoration))
+        }
+        return salariesCreated;
     }
 }
 
