@@ -219,6 +219,47 @@ class UserService {
             })
         });
     }
+
+    /**
+     * Calcule le total des heures théoriques travaillées par un employé entre deux dates.
+     * Exclut automatiquement les samedis et dimanches.
+     * * @param user L'objet utilisateur contenant la propriété weeklyhours
+     * @param startDateStr Date de début au format "yyyy-mm-dd"
+     * @param endDateStr Date de fin au format "yyyy-mm-dd"
+     * @returns Le nombre total d'heures travaillées (number)
+     */
+    calculateTotalHoursWorked(user: User, startDateStr: string, endDateStr: string): number {
+        const startDate = new Date(startDateStr);
+        const endDate = new Date(endDateStr);
+
+        // Sécurité si les dates fournies sont invalides ou inversées
+        if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) {
+            return 0;
+        }
+
+        let businessDaysCount = 0;
+        // On crée une copie de la date pour boucler sur l'intervalle jour après jour
+        const currentDate = new Date(startDate);
+
+        while (currentDate <= endDate) {
+            const dayOfWeek = currentDate.getDay();
+            
+            // currentDate.getDay() retourne : 0 pour Dimanche, 6 pour Samedi
+            // On incrémente uniquement si c'est un jour de la semaine (Lundi à Vendredi)
+            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                businessDaysCount++;
+            }
+
+            // On passe au jour suivant
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        // Nombre d'heures travaillées par jour (ex: 35h / 5 jours = 7h par jour)
+        const hoursPerDay = user.weeklyhours / 5;
+
+        // Total général des heures sur la période
+        return businessDaysCount * hoursPerDay;
+    }
 }
 
 export const userService = new UserService();

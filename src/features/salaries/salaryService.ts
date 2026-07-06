@@ -4,6 +4,7 @@ import { dateUtils } from "@/utils/dateUtils";
 import { userService } from "../users/userService";
 import { paymentsService } from "./payments/payementsService";
 import type { User } from "../users/UserType";
+import { holidayService } from "../holidays/holidayService";
 
 class SalaryService {
     async mapToSalary(rawData: any): Promise<Salary> {
@@ -23,6 +24,56 @@ class SalaryService {
             paye: rawData.paye === "1"? true : false,
             array_options: rawData.array_options,
         };
+    }
+    
+    async getAmountMajore(user: User, startDateStr: string, endDateStr: string): Promise<number> {
+        const salaryAmount = user.salary || 0;
+        const userWeeklyHours = user.weeklyhours || 0;
+
+        // Sécurité : si pas de salaire ou pas d'heures, pas de majoration possible
+        if (salaryAmount === 0 || userWeeklyHours === 0) {
+            return 0;
+        }
+
+        // 1. Réutilisation de votre fonction pour obtenir le total d'heures normales sur la période
+        const totalContractHours = userService.calculateTotalHoursWorked(user, startDateStr, endDateStr);
+        
+        // Si la période ne compte aucune heure de travail (ex: que du week-end), on s'arrête
+        if (totalContractHours === 0) {
+            return 0;
+        }
+
+        // 2. Calcul du taux horaire réel et précis pour CE contrat spécifique
+        const hourlyRate = salaryAmount / totalContractHours;
+
+        // 3. Heures théoriques pour une seule journée de travail (ex: 35h / 5 = 7h)
+        const hoursPerDay = userWeeklyHours / 5;
+
+        // 4. Réutilisation de votre fonction pour récupérer les jours fériés hors week-end
+        let holidaysInPeriod = [];
+        try {
+            holidaysInPeriod = await holidayService.getHolidaysExcludingWeekends(startDateStr, endDateStr);
+        } catch (error) {
+            console.error("Erreur lors de la récupération des jours fériés :", error);
+            return 0;
+        }
+
+        // 5. Calcul cumulé des bonus de majoration
+        let totalMajorationAmount = 0;
+
+        holidaysInPeriod.forEach((holiday) => {
+            const taux = holiday.tauxMajoration || 0;
+            
+            // Valeur financière d'un jour normal avec le taux horaire de ce contrat
+            const standardDayAmount = hoursPerDay * hourlyRate;
+            
+            // Calcul du bonus généré par la majoration (ex: 100€ * 0.1)
+            const dayMajorationBonus = standardDayAmount * taux;
+            
+            totalMajorationAmount += dayMajorationBonus;
+        });
+
+        return totalMajorationAmount;
     }
 
     async createSalary(payload: Salary): Promise<Salary> {

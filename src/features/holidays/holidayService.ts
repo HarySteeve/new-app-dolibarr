@@ -57,6 +57,38 @@ class HolidayService {
             throw new Error("[Purge Holidays Error]: " + response.error);
         }
     }
+
+    /**
+     * Récupère tous les jours fériés entre deux dates (y compris les week-ends)
+     * @param startDate Date de début au format "yyyy-mm-dd"
+     * @param endDate Date de fin au format "yyyy-mm-dd"
+     */
+    async getHolidaysBetween(startDate: string, endDate: string): Promise<Holiday[]> {
+        const queryParams = `?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+        const response = await springFetchGet<Holiday[]>(`/holidays/search${queryParams}`);
+
+        if (!response.success || !response.data) {
+            throw new Error("[Get Holidays Between Error]: " + response.error);
+        }
+
+        return response.data;
+    }
+
+    /**
+     * Récupère tous les jours fériés entre deux dates en excluant les samedis et dimanches
+     * @param startDate Date de début au format "yyyy-mm-dd"
+     * @param endDate Date de fin au format "yyyy-mm-dd"
+     */
+    async getHolidaysExcludingWeekends(startDate: string, endDate: string): Promise<Holiday[]> {
+        const queryParams = `?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+        const response = await springFetchGet<Holiday[]>(`/holidays/search/no-weekends${queryParams}`);
+
+        if (!response.success || !response.data) {
+            throw new Error("[Get Holidays No Weekends Error]: " + response.error);
+        }
+
+        return response.data;
+    }
 }
 
 export const holidayService = new HolidayService();
