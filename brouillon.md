@@ -209,3 +209,14 @@ raha ao anatina jour ferie de ilay valeur ana taux horaire no fois 1.2 (raha 20%
 
 omeo anah ny montant a payer pour ce n[1 -> 4] semaine pour ce mois
 
+manabotra page vaovao migenerer salaire de parametre ao mois sy annee
+misy champ salaire / j
+misy champ % -> majoration jourferie stockena en dure
+
+izay salaire tsy ao amin'ilay mois annee no generena
+ex -> mois janvier 2026: 1 a 10 efa genere, a generer 11 a jours farany janvier somme ny salaire journalie fois nombre de jour entre 11 a jours farany janvier
+raha misy jours ferie ao dia applique ilay majoration
+
+possible efa misy intervalle maromaro amin'ny mois de janvier
+
+
