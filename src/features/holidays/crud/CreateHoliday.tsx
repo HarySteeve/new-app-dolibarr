@@ -76,6 +76,7 @@ export default function CreateHoliday() {
             label: "",
             isRecusing: true,
             chome: true,
+            tauxMajoration: null
         }
         e.preventDefault();
         if(formData.day) {

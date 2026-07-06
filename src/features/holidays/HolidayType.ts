@@ -6,5 +6,5 @@ export interface Holiday {
     month: number,
     specificYear?: number,
     chome: boolean,
-    tauxMajoration?: number,
+    tauxMajoration: number | null,
 }
