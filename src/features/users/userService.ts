@@ -4,6 +4,26 @@ import type { User, UserCsv, UserParsed, UserSearchCriteria } from "./UserType";
 
 class UserService {
 
+    private normalizeGender(rawGender: string | undefined | null): string {
+        if (!rawGender) return "";
+        
+        // Nettoyage de la chaîne : mise en minuscules et suppression des espaces aux extrémités
+        const cleanStr = rawGender.trim().toLowerCase();
+
+        // Correspondances pour le genre masculin
+        if (["homme", "h", "m", "male", "masculin"].includes(cleanStr)) {
+            return "homme";
+        }
+
+        // Correspondances pour le genre féminin
+        if (["femme", "f", "female", "féminin", "feminin"].includes(cleanStr)) {
+            return "femme";
+        }
+
+        // Retourne la valeur brute nettoyée ou une chaîne vide si aucun cas ne correspond
+        return "";
+    }
+
     mapToUser(rawData: any): User {
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
@@ -12,7 +32,7 @@ class UserService {
             status: rawData.status === "1",
             employee: rawData.employee === "1",
             lastname: rawData.lastname || "",
-            gender: rawData.gender || "",
+            gender: this.normalizeGender(rawData.gender),
             login: rawData.login || "",
             weeklyhours: rawData.weeklyhours ? parseFloat(rawData.weeklyhours) : 0,
             job: rawData.job? rawData.job : "",
@@ -66,7 +86,7 @@ class UserService {
                 sqlFilters.push(`(t.lastname:like:'%${criteria.lastname}%')`);
             }
             if(criteria.gender !== undefined) {
-                sqlFilters.push(`(t.gender:=:'${criteria.gender}')`);
+                sqlFilters.push(`(t.gender:=:'${this.normalizeGender(criteria.gender)}')`);
             }
             if(criteria.weeklyhours_min !== undefined) {
                 sqlFilters.push(`(t.weeklyhours:>=:${criteria.weeklyhours_min})`);
@@ -200,7 +220,7 @@ class UserService {
                             return {
                                 ref: Number(rows.ref_employe) || 0,
                                 lastname: rows.nom,
-                                gender: rows.genre,
+                                gender: this.normalizeGender(rows.genre),
                                 login: rows.identifiant,
                                 password: rows.mdp,
                                 weeklyhours: Number(rows.heure_travail_semaine) || 0,
@@ -218,47 +238,6 @@ class UserService {
                 }
             })
         });
-    }
-
-    /**
-     * Calcule le total des heures théoriques travaillées par un employé entre deux dates.
-     * Exclut automatiquement les samedis et dimanches.
-     * * @param user L'objet utilisateur contenant la propriété weeklyhours
-     * @param startDateStr Date de début au format "yyyy-mm-dd"
-     * @param endDateStr Date de fin au format "yyyy-mm-dd"
-     * @returns Le nombre total d'heures travaillées (number)
-     */
-    calculateTotalHoursWorked(user: User, startDateStr: string, endDateStr: string): number {
-        const startDate = new Date(startDateStr);
-        const endDate = new Date(endDateStr);
-
-        // Sécurité si les dates fournies sont invalides ou inversées
-        if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) {
-            return 0;
-        }
-
-        let businessDaysCount = 0;
-        // On crée une copie de la date pour boucler sur l'intervalle jour après jour
-        const currentDate = new Date(startDate);
-
-        while (currentDate <= endDate) {
-            const dayOfWeek = currentDate.getDay();
-            
-            // currentDate.getDay() retourne : 0 pour Dimanche, 6 pour Samedi
-            // On incrémente uniquement si c'est un jour de la semaine (Lundi à Vendredi)
-            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-                businessDaysCount++;
-            }
-
-            // On passe au jour suivant
-            currentDate.setDate(currentDate.getDate() + 1);
-        }
-
-        // Nombre d'heures travaillées par jour (ex: 35h / 5 jours = 7h par jour)
-        const hoursPerDay = user.weeklyhours / 5;
-
-        // Total général des heures sur la période
-        return businessDaysCount * hoursPerDay;
     }
 }
 
