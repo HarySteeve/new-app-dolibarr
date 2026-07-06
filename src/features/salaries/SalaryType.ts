@@ -17,7 +17,7 @@ export interface SalaryPerGender {
 }
 
 export interface SalaryPerMonth {
-    year: number,
+    year?: number,
     month: number,
     amount: number,
 }

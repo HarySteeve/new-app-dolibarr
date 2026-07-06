@@ -1,7 +1,7 @@
 import { useGetSalaryPerMonth } from '@features/salaries/useSalary';
 
 export function SalaryPerMonthDashboard({ year }: { year: number }) {
-    const { data: salaries, isLoading, error } = useGetSalaryPerMonth(year);
+    const { data: salaries, isLoading, error } = useGetSalaryPerMonth();
 
     if (isLoading) return <div className="text-center p-6">Chargement du dashboard...</div>;
     if (error) return <div className="text-red-500 p-6">Erreur : {error.message}</div>;

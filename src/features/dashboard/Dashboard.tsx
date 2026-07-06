@@ -138,14 +138,14 @@ export default function Dashboard() {
             </div> */}
             {/* <div className="space-y-6 w-lg"> */}
                 <div className="bg-muted/50 rounded-xl flex gap-4 items-center w-fit">
-                    <Input
+                    {/* <Input
                         type="text"
                         onChange={(e) => setYearInput(Number(e.target.value))}
                         value={yearInput}
                     />
                     <Button onClick={() => handleClickYearTarget()}>
                         Filtrer
-                    </Button>
+                    </Button> */}
                 </div>
             {/* </div> */}
             <SalaryPerMonthDashboard year={yearTarget}/>

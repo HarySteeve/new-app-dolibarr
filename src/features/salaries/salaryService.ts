@@ -304,11 +304,11 @@ class SalaryService {
         return Array.from(mapSalariesPerGender.values());
     }
 
-    async getSalaryPerMonth(targetYear: number): Promise<SalaryPerMonth[]> {
+    async getSalaryPerMonth(targetYear?: number): Promise<SalaryPerMonth[]> {
         const mapSalaryPerMonth = new Map<number, SalaryPerMonth>();
 
         for(let i = 1; i <= 12; i++) {
-            mapSalaryPerMonth.set(i, { year: targetYear, month: i, amount: 0 });
+            mapSalaryPerMonth.set(i, { month: i, amount: 0 });
         }
 
         const salaries = await salaryService.getSalaries();
@@ -319,7 +319,7 @@ class SalaryService {
             const year = Number(parts[0]);
             const month = Number(parts[1]);
 
-            if(targetYear === year && mapSalaryPerMonth.has(month)) {
+            if(mapSalaryPerMonth.has(month)) {
                 const salaryPerMonth = mapSalaryPerMonth.get(month)!;
                 salaryPerMonth.amount += salary.amount || 0;
             }
