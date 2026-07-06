@@ -153,6 +153,29 @@ public class Holiday {
     @Column(nullable = false)
     Boolean chome;
 }
+voici les premieres fonctionnalites:
+NewAPP
+Backoffice ( avec code unique comme mot de passe, pas de login , mettre par defaut sur le formulaire )
+il faut protéger les pages du back office
+créer une page avec un bouton pour réinitialiser les données
+créer la page pour importer les 2 fichiers 
+2 fichiers csv pour le contenu import-data-serie3-juin-26	 
+1 fichier zip pour les images : 
+https://drive.google.com/file/d/1aMUyrndiSaN1dKSYJEg59WXJpTLNquJ2/view?usp=sharing 	
+Dashboard pour afficher 
+le montant de salaire par genre
+le montant de salaire par mois ( date debut salaire comme reference)
+
+
+FrontOffice
+Créer la page pour afficher la liste des salairés
+avec recherche multi critère
+Page pour créer et payer un salaire ( on payer en plusieurs fois)
+
+ExistingApp
+s’assurer que 
+Toutes les données importées sont visibles quelque part dans le backoffice de DOLIBARR.
+Que la modification des données aient un impact sur la NewAPP	
 
 dernierement, dans mon projet, on m'a demande de faire ces fonctionnalites:
 NewAPP
@@ -175,6 +198,10 @@ créer un  lien pour chaque salairé, qui va afficher:
 les infos du salarié
 un tableau historique des salaires et les paiements correspondant
 le montant “reste à payer"
+
+propose moi un alea qui fait que je dois touche aux spring-boot, au new app, creer une nouvelle page d'apres ces donnees
+
+je developperais l'alea que tu me proposes
 
 Taux horraire != de chaque poste
 Miala ny weekend
