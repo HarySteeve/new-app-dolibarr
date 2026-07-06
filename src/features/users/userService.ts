@@ -4,6 +4,26 @@ import type { User, UserCsv, UserParsed, UserSearchCriteria } from "./UserType";
 
 class UserService {
 
+    private normalizeGender(rawGender: string | undefined | null): string {
+        if (!rawGender) return "";
+        
+        // Nettoyage de la chaîne : mise en minuscules et suppression des espaces aux extrémités
+        const cleanStr = rawGender.trim().toLowerCase();
+
+        // Correspondances pour le genre masculin
+        if (["homme", "h", "m", "male", "masculin"].includes(cleanStr)) {
+            return "homme";
+        }
+
+        // Correspondances pour le genre féminin
+        if (["femme", "f", "female", "féminin", "feminin"].includes(cleanStr)) {
+            return "femme";
+        }
+
+        // Retourne la valeur brute nettoyée ou une chaîne vide si aucun cas ne correspond
+        return "";
+    }
+
     mapToUser(rawData: any): User {
         return {
             id: rawData.id ? Number(rawData.id) : undefined,
@@ -12,7 +32,7 @@ class UserService {
             status: rawData.status === "1",
             employee: rawData.employee === "1",
             lastname: rawData.lastname || "",
-            gender: rawData.gender || "",
+            gender: this.normalizeGender(rawData.gender),
             login: rawData.login || "",
             weeklyhours: rawData.weeklyhours ? parseFloat(rawData.weeklyhours) : 0,
             job: rawData.job? rawData.job : "",
@@ -66,7 +86,7 @@ class UserService {
                 sqlFilters.push(`(t.lastname:like:'%${criteria.lastname}%')`);
             }
             if(criteria.gender !== undefined) {
-                sqlFilters.push(`(t.gender:=:'${criteria.gender}')`);
+                sqlFilters.push(`(t.gender:=:'${this.normalizeGender(criteria.gender)}')`);
             }
             if(criteria.weeklyhours_min !== undefined) {
                 sqlFilters.push(`(t.weeklyhours:>=:${criteria.weeklyhours_min})`);
@@ -200,7 +220,7 @@ class UserService {
                             return {
                                 ref: Number(rows.ref_employe) || 0,
                                 lastname: rows.nom,
-                                gender: rows.genre,
+                                gender: this.normalizeGender(rows.genre),
                                 login: rows.identifiant,
                                 password: rows.mdp,
                                 weeklyhours: Number(rows.heure_travail_semaine) || 0,
