@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Payments } from "./PaymentsType";
 import { paymentsService } from "./payementsService";
 import { SALARIES_KEY } from "../useSalary";
+import type { Salary } from "../SalaryType";
 
 // Clé de cache partagée pour React Query
 export const PAYMENTS_KEY = ["Payments"] as const;
@@ -80,3 +81,16 @@ export const usePurgeAllSalaryPayments = () => {
         },
     });
 };
+
+export const useCreatePaymentsMultiple = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<Salary[], Error, { posteprioritaire: string, annee: number, mois: number, montant: number }>({
+        mutationFn: ({ posteprioritaire, annee, mois, montant }) => paymentsService.createMultiplePayments(posteprioritaire, annee, mois, montant),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY})
+            // Invalide la liste globale des paiements
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+        }
+    });
+}

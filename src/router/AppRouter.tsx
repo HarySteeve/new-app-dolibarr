@@ -15,6 +15,7 @@ import ListUsersWtFilters from "@/features/users/crud/ListUsersWtFilters";
 import DetailPageTemplate from "@/features/_templates/DetailPageTemplate";
 import DetailsUser from "@/features/users/crud/DetailsUser";
 import ListUsersGenerateSalariesAlea from "@/features/salaries/crud/create-salaries-multiples/ListUsersGenerateSalariesAlea";
+import ListUsersGeneratePaymentsAlea from "@/features/salaries/payments/crud/create-payment-multiples/ListUsersGeneratePaymentsAlea";
 
 const AppRouter = () => {
   return (
@@ -34,6 +35,7 @@ const AppRouter = () => {
                 <Route path="/salaries/create" element={<CreateSalary />} />
                 <Route path="/salaries/users" element={<ListUsersGenerateSalaries />} />
                 <Route path="/salaries/users/alea" element={<ListUsersGenerateSalariesAlea />} />
+                <Route path="/payments/users/alea" element={<ListUsersGeneratePaymentsAlea />} />
 
                 <Route path="/holidays/create" element={<CreateHoliday />} />
                 <Route path="/holidays/" element={<ListHolidays />} />

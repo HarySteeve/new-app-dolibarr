@@ -219,4 +219,15 @@ raha misy jours ferie ao dia applique ilay majoration
 
 possible efa misy intervalle maromaro amin'ny mois de janvier
 
+# Alea hariva
+manambotra page vaovao migenere payment, mitovy filtre ana user poste, genre, min max + liste user
 
+misy champ montant dia misy paye de misy ordre ipayena azy en fonction anilay condition omen'i Mr
+
+champ select poste prioritaire
+champ mois sy annee
+date aloha indrindra no payena voalohany
+
+rehefa vita iny de mamaoka liste ana olona concerne tamin'ilay payment tamin'iny mois sy annee iny
+
+possible efa mety misy payment ao amin'ny ilay import

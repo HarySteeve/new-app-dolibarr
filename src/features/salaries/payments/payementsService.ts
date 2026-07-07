@@ -2,6 +2,7 @@ import { apiFetchGet, apiFetchPost, apiFetchPut, apiFetchDelete } from "@/api/do
 import { salaryService } from "../salaryService";
 import type { Payments } from "./PaymentsType";
 import { dateUtils } from "@/utils/dateUtils";
+import type { Salary } from "../SalaryType";
 
 class PaymentsService {
     // Méthode utilitaire pour mapper les données brutes de Dolibarr vers ton interface Payments
@@ -38,6 +39,7 @@ class PaymentsService {
 
     // TODO: mila afaka modifiena ho 1 ilay "paye" ao amin'ny salary
     async getAmountToPaid(fkSalary: number, amount: number): Promise<number> {
+        console.log("AMOUNT ARGUMENT FONCTION: getAmountToPaid" + amount);
         // Attention : Vérifie bien que getSalaryById existe dans ton salaryService
         const salary = await salaryService.getSalaryById(fkSalary);
         if (!salary) throw new Error(`Salaire introuvable avec l'ID ${fkSalary}`);
@@ -49,9 +51,10 @@ class PaymentsService {
 
         if (toPaid > amount) {
             montant = amount
+            console.log("MONTANTTT IFF- " + montant);
         } else {
             montant = toPaid;
-
+            console.log("MONTANTTT ELSEE- " + montant);
             const updatedSalary = await salaryService.updateSalary(fkSalary, {paye: true});
             console.log(`Le salaire ${updatedSalary.id} est désormais marqué comme payé.`);
         }
@@ -66,6 +69,7 @@ class PaymentsService {
         
         const payloadPayment: Payments = {
             ...payload,
+            amount: amountToPaid,
             amounts: {
                 [payload.fk_salary]: amountToPaid.toString(), // Correction : Pas besoin de ré-appeler getAmountToPaid ici
             }
@@ -167,6 +171,81 @@ class PaymentsService {
         }
 
         console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allPayments.length} /salaries/id/payments.`);
+    }
+
+    async createMultiplePayments(posteprioritaire: string, annee: number, mois: number, amount: number): Promise<Salary[]> {
+        let montant = amount;
+        // Poste prioritaires
+        const results: Payments[] = [];
+        const allsalaries = await salaryService.getSalaries();
+        const salairesPrioritaires = await salaryService.getSalariesByPostePrioritaire(posteprioritaire, annee, mois);
+        const idSalairesEffectues = new Set<number>();
+        for(const salairePrioritaire of salairesPrioritaires) {
+            const payload: Payments = {
+                fk_salary: salairePrioritaire.id || 0,
+                amount: montant,
+                amounts: salairePrioritaire.id? {[salairePrioritaire.id]: `${montant}`} : {},
+                datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
+                datepaye: new Date().toISOString().split('T')[0],
+                fk_account: 2,
+                bank_account: 2,
+                accountid: 2,
+                datev: new Date().toISOString().split('T')[0],
+                paiementtype: 6,
+                fk_typepayment: 6,
+                chid: "",
+                num_payment: "",
+            }
+            console.log("=======PAYLOADS=======");
+            console.log(payload);
+            console.log("=======SALAIRES PRIORITAIRESS=======");
+            console.log(salairePrioritaire);
+            console.log("=======PAYMENTS PRIORITAIRESS=======");
+            const payments = await this.createPayment(payload);
+            console.log(payments);
+            montant = montant - (payments.amount || 0);
+            console.log(montant);
+            idSalairesEffectues.add(salairePrioritaire.id || 0);
+            if(montant <= 0) {
+                break;
+            }
+        }
+
+        // Mois et Annee
+        const salairesMoisAnnee = await salaryService.getSalariesByYearMonth(annee, mois);
+        for(const salaireMoisAnnee of salairesMoisAnnee) {
+            const payload: Payments = {
+                fk_salary: salaireMoisAnnee.id || 0,
+                amount: montant,
+                amounts: salaireMoisAnnee.id? {[salaireMoisAnnee.id]: `${montant}`} : {},
+                datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
+                datepaye: new Date().toISOString().split('T')[0],
+                fk_account: 2,
+                bank_account: 2,
+                accountid: 2,
+                datev: new Date().toISOString().split('T')[0],
+                paiementtype: 6,
+                fk_typepayment: 6,
+                chid: "",
+                num_payment: "",
+            }
+            console.log("=======PAYLOADS=======");
+            console.log(payload);
+            console.log("=======SALAIRES MOIS ANNEE=======");
+            console.log(salaireMoisAnnee);
+            console.log("=======PAYMENTS MOIS ANNEE=======");
+            const payments = await this.createPayment(payload);
+            // results.push(payments);
+            console.log(payments);
+            montant = montant - (payments.amount || 0);
+            console.log(montant);
+            idSalairesEffectues.add(salaireMoisAnnee.id || 0);
+            if(montant <= 0) {
+                break;
+            }
+        }
+        const finalSalaries = allsalaries.filter(salary => idSalairesEffectues.has(salary.id || 0));
+        return finalSalaries;
     }
 }
 

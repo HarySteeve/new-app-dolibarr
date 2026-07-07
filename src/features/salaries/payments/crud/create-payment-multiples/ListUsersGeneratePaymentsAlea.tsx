@@ -1,0 +1,279 @@
+import { Button } from "@/components/ui/button";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { useGetAllPosts, useGetUsers } from "@/features/users/useUser";
+import { useState } from "react";
+import type { UserSearchCriteria } from "@/features/users/UserType";
+import UserFilters from "@/features/users/components/UserFilters";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+// import type { Salary } from "../../SalaryType";
+// import { salaryService } from "../../salaryService";
+// import { useCreateSalariesAlea, useTransformInputAlea } from "../../useSalary";
+import { useNavigate } from "react-router-dom";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCreatePaymentsMultiple } from "../../usePayments";
+import type { Salary } from "@/features/salaries/SalaryType";
+
+export default function ListUsersGeneratePaymentsAlea() {
+    const navigate = useNavigate();
+    const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
+    const [isDialogCreateSalaries, setIsDialogCreateSalaries] = useState<boolean>(false);
+    const [postePrioritaire, setPostePrioritaire] = useState<string>("");
+    const [formDataDialog, SetFormDataDialog] = useState({
+        mois: "",
+        annee: "",
+        montant: "",
+    });
+    const [salaries, setSalaries] = useState<Salary[]>([]);
+    
+    const {data: users} = useGetUsers(activeFilters);
+    const { data: posts } = useGetAllPosts();
+    // const { mutateAsync: createAlea, isPending: isCreating } = useCreateSalariesAlea();
+    // const { mutateAsync: transform, isPending } = useTransformInputAlea();
+    const { mutate: createPaymentsMultiples } = useCreatePaymentsMultiple();
+
+    const handleClickGenerateSalaries = () => {
+        setIsDialogCreateSalaries(true);
+    };
+
+    const handleSubmintGenerateSalaries = async(e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        createPaymentsMultiples({posteprioritaire: postePrioritaire, annee: Number(formDataDialog.annee), mois: Number(formDataDialog.mois), montant: Number(formDataDialog.montant)},{
+            onSuccess: (data) => {
+                setSalaries(data);
+                console.log("payments multiple avec succes");
+                navigate("/salaries");
+            },
+            onError: (error) => {
+                console.error("Erreur creation payments multiples: " + error);
+            }
+        });
+        // try {
+        //     // 1. Génération locale/calcul des payloads (Salary[]) à combler
+        //     const generatedPayloads = await transform({
+        //         users, 
+        //         mois: Number(formDataDialog.mois), 
+        //         annee: Number(formDataDialog.annee), 
+        //         salairejournalier: Number(formDataDialog.salairejournalier)
+        //     });
+
+        //     console.log("Intervalles d'aléa calculés :", generatedPayloads);
+            
+        //     // 2. Envoi direct à votre nouvelle fonction de création asynchrone
+        //     const majorationValue = Number(formDataDialog.majoration) || 0;
+        //     const salariesCreated = await createAlea({ 
+        //         payloads: generatedPayloads, 
+        //         salairejournalier: Number(formDataDialog.salairejournalier),
+        //         majoration: majorationValue 
+        //     });
+
+        //     console.log("Salaires d'aléa enregistrés en BDD avec succès !", salariesCreated);
+
+        //     // 3. Nettoyage de l'UI et redirection
+        //     setIsDialogCreateSalaries(false);
+        //     navigate(`/salaries`);
+
+        // } catch (error) {
+        //     console.error("Le processus de génération/création d'aléa a échoué :", error);
+        // }
+        // const minimalPayloads: Partial<Salary> = {
+        //     fk_user: 0,
+        //     amount: 0,
+        //     datesp: "",
+        //     dateep: "",
+        //     paye: false,
+        // }
+        // if(formDataDialog.dateDebut) {
+        //     minimalPayloads.datesp = formDataDialog.dateDebut;
+        // }
+        // if(formDataDialog.dateFin) {
+        //     minimalPayloads.dateep = formDataDialog.dateFin;
+        // }
+        // if(formDataDialog.amount) {
+        //     minimalPayloads.amount = Number(formDataDialog.amount);
+        // }
+        // const finalPayloads = salaryService.parseToSalary(minimalPayloads);
+        // if(users != undefined) {
+        //     createSalaries({users, payload: finalPayloads}, {
+        //         onSuccess: (data) => {
+        //             console.log("Salaires multiples generes");
+        //             console.table(
+        //                 data.map((salary) => ({
+        //                     "Ref Salaire": salary.ref_ext,
+        //                     "Montant": salary.amount,
+        //                     "Date Début": salary.datesp,
+        //                     "Date Fin": salary.dateep,
+        //                     "ID Usr Dolibarr": salary.fk_user,
+        //                 }))
+        //             )
+        //             setIsDialogCreateSalaries(false);
+        //             navigate(`/salaries`);
+        //         },
+        //         onError: (error) => {
+        //             console.error("Erreur Generation salaires Multiples: " + error);
+        //         },
+        //     })
+        // } else {
+        //     console.error("Users est undefined ou il y a un probleme");
+        // }
+    };
+
+    return (
+        <div className="flex flex-col gap-6">
+            {/* Header de page */}
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Generations Payments alea pour n-Users
+                    </h1>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <Button onClick={() => handleClickGenerateSalaries()}>
+                        Generer payments
+                    </Button>
+                </div>
+            </div>
+
+            {/* Bloc filtres */}
+            <UserFilters onSearch={setActiveFilters}/>
+
+            {/* Bloc tableau */}
+            <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
+                <div className="space-y-1">
+                    <h2 className="text-base font-medium">Résultats</h2>
+                </div>
+
+                <div className="rounded-md border overflow-hidden">
+                    <Table className="w-full whitespace-nowrap">
+                        <TableHeader className="bg-muted">
+                            <TableRow>
+                                <TableHead>ID</TableHead>
+                                <TableHead>Ref Employee</TableHead>
+                                <TableHead>Identifiant</TableHead>
+                                <TableHead>Nom</TableHead>
+                                <TableHead>Genre</TableHead>
+                                <TableHead>Heure par semaine</TableHead>
+                                <TableHead>Poste</TableHead>
+                                <TableHead>salaire</TableHead>
+                                {/* <TableHead className="w-[1%]">Actions</TableHead> */}
+                            </TableRow>
+                        </TableHeader>
+
+                        <TableBody>
+                            {users?.length === 0 ? (
+                                <TableRow>
+                                    <TableCell
+                                        colSpan={7}
+                                        className="py-8 text-center text-muted-foreground"
+                                    >
+                                        Aucun résultat trouvé.
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                users?.map((row) => (
+                                    <TableRow key={row.id}>
+                                        <TableCell>{row.id}</TableCell>
+                                        <TableCell className="font-medium">{row.ref_employee}</TableCell>
+                                        <TableCell>{row.login}</TableCell>
+                                        <TableCell>{row.lastname}</TableCell>
+                                        <TableCell>{row.gender}</TableCell>
+                                        <TableCell>{row.weeklyhours}</TableCell>
+                                        <TableCell>{row.job}</TableCell>
+                                        <TableCell>{row.salary}</TableCell>
+                                        {/* <TableCell>
+                                            <div className="flex justify-end gap-2">
+                                                <Button variant="outline" size="sm">
+                                                    Voir
+                                                </Button>
+                                                <Button size="sm">
+                                                    Modifier
+                                                </Button>
+                                            </div>
+                                        </TableCell> */}
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
+            </section>
+            <Dialog open={isDialogCreateSalaries} onOpenChange={setIsDialogCreateSalaries}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Generer le payments pour {users?.length} employee(s)</DialogTitle>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmintGenerateSalaries} className="space-y-4">
+                        {/* Date debut */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-name">Mois</Label>
+                            <Input
+                                id="dialog-name"
+                                type="text"
+                                value={formDataDialog.mois}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, mois: e.target.value}))}
+                            />
+                        </div>
+
+                        {/* Date fin */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-name">Annee</Label>
+                            <Input
+                                id="dialog-name"
+                                type="text"
+                                value={formDataDialog.annee}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, annee: e.target.value}))}
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-reference">Poste prioritaire</Label>
+                            <Select value={postePrioritaire} onValueChange={setPostePrioritaire}>
+                                <SelectTrigger><SelectValue placeholder="Poste" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Tous les postes</SelectItem>
+                                    {posts?.map((poste) => (
+                                        <SelectItem key={poste} value={poste}>{poste}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        {/* Montant */}
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-reference">Montant</Label>
+                            <Input
+                                id="dialog-reference"
+                                type="text"
+                                inputMode="decimal"
+                                value={formDataDialog.montant}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, montant: e.target.value}))}
+                                placeholder="Ex: 100"
+                            />
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-2 pt-2">
+                            {/* <Button type="button" variant="outline">
+                                Annuler
+                            </Button> */}
+                            <Button type="submit">
+                                Payer
+                            </Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </div>
+        
+    );
+}

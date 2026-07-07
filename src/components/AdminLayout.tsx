@@ -218,6 +218,19 @@ export default function AdminLayout() {
                                         </Button>
                                         </Link>
                                     )}
+
+                                    {currentView === "back" && (
+                                        <Link to="/payments/users/alea" className="w-full">
+                                        <Button
+                                            variant={isActive("/payments/users/alea") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/payments/users/alea") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Generer payments multiples Alea
+                                        </Button>
+                                        </Link>
+                                    )}
                                 </div>
                             )}
                         </div>

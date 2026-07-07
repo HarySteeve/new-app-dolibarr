@@ -482,6 +482,33 @@ class SalaryService {
         }
         return salariesCreated;
     }
+
+    async getSalariesByPostePrioritaire(posteprioritaire: string, annee: number, mois: number): Promise<Salary[]> {
+        const results: Salary[] = [];
+        const allUsers = await userService.getUsers({job: posteprioritaire});
+        for(const user of allUsers) {
+            const hisSalaries = await salaryService.getSalariesByUser(user.id || 0);
+            for(const salary of hisSalaries) {
+                results.push(salary);
+            }
+        }
+         const salaryFiltered = results.filter((salary) => {
+                const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
+                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee;
+            });
+        const sortedSalaries = [...salaryFiltered].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
+        return sortedSalaries;
+    }
+
+    async getSalariesByYearMonth(annee: number, mois: number): Promise<Salary[]> {
+        const allSalaries = await this.getSalaries();
+        const salaryFiltered = allSalaries.filter((salary) => {
+                const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
+                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee;
+            });
+        const sortedSalaries = [...salaryFiltered].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
+        return sortedSalaries;
+    }
 }
 
 export const salaryService = new SalaryService();
