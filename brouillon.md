@@ -231,3 +231,9 @@ date aloha indrindra no payena voalohany
 rehefa vita iny de mamaoka liste ana olona concerne tamin'ilay payment tamin'iny mois sy annee iny
 
 possible efa mety misy payment ao amin'ny ilay import
+
+# Alea 15h
+generer salaire salaire/j, majoration, mois, annee
+asiana case a coche anakiroa samedi dimanche -> coche reo, miasa samedi sy dimanche izany
+asiana majoration ray samedi sy dimanche
+raha ohatra ka mitotona amin'ny we ilay jf dia ilay max(majoration) no alaina

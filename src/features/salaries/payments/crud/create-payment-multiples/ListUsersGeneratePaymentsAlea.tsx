@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreatePaymentsMultiple } from "../../usePayments";
 import type { Salary } from "@/features/salaries/SalaryType";
+import ListPaymentsBySalary from "../ListPaymentsBySalary";
 
 export default function ListUsersGeneratePaymentsAlea() {
     const navigate = useNavigate();
@@ -33,6 +34,8 @@ export default function ListUsersGeneratePaymentsAlea() {
         montant: "",
     });
     const [salaries, setSalaries] = useState<Salary[]>([]);
+    const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);
+    const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
     
     const {data: users} = useGetUsers(activeFilters);
     const { data: posts } = useGetAllPosts();
@@ -44,13 +47,18 @@ export default function ListUsersGeneratePaymentsAlea() {
         setIsDialogCreateSalaries(true);
     };
 
+    const handleClickDetails = (salary: Salary) => {
+        setSelectedSalary(salary);
+        setIsDialogDetailsOpen(true);
+    }
+
     const handleSubmintGenerateSalaries = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         createPaymentsMultiples({posteprioritaire: postePrioritaire, annee: Number(formDataDialog.annee), mois: Number(formDataDialog.mois), montant: Number(formDataDialog.montant)},{
             onSuccess: (data) => {
                 setSalaries(data);
                 console.log("payments multiple avec succes");
-                navigate("/salaries");
+                // navigate("/salaries");
             },
             onError: (error) => {
                 console.error("Erreur creation payments multiples: " + error);
@@ -144,12 +152,15 @@ export default function ListUsersGeneratePaymentsAlea() {
             </div>
 
             {/* Bloc filtres */}
-            <UserFilters onSearch={setActiveFilters}/>
+            {/* <UserFilters onSearch={setActiveFilters}/> */}
 
             {/* Bloc tableau */}
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
-                    <h2 className="text-base font-medium">Résultats</h2>
+                    <h2 className="text-base font-medium">Liste Salaires concernes</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Liste des éléments.
+                    </p>
                 </div>
 
                 <div className="rounded-md border overflow-hidden">
@@ -157,48 +168,46 @@ export default function ListUsersGeneratePaymentsAlea() {
                         <TableHeader className="bg-muted">
                             <TableRow>
                                 <TableHead>ID</TableHead>
-                                <TableHead>Ref Employee</TableHead>
-                                <TableHead>Identifiant</TableHead>
-                                <TableHead>Nom</TableHead>
-                                <TableHead>Genre</TableHead>
-                                <TableHead>Heure par semaine</TableHead>
-                                <TableHead>Poste</TableHead>
-                                <TableHead>salaire</TableHead>
-                                {/* <TableHead className="w-[1%]">Actions</TableHead> */}
+                                <TableHead>Ref Ext</TableHead>
+                                <TableHead>User Login</TableHead>
+                                <TableHead>Date debut</TableHead>
+                                <TableHead>Date fin</TableHead>
+                                <TableHead>Montant</TableHead>
+                                <TableHead>Est paye</TableHead>
+                                <TableHead className="w-[1%]">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
 
                         <TableBody>
-                            {users?.length === 0 ? (
+                            {salaries?.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={7}
+                                        colSpan={8}
                                         className="py-8 text-center text-muted-foreground"
                                     >
                                         Aucun résultat trouvé.
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                users?.map((row) => (
+                                salaries?.map((row) => (
                                     <TableRow key={row.id}>
                                         <TableCell>{row.id}</TableCell>
-                                        <TableCell className="font-medium">{row.ref_employee}</TableCell>
-                                        <TableCell>{row.login}</TableCell>
-                                        <TableCell>{row.lastname}</TableCell>
-                                        <TableCell>{row.gender}</TableCell>
-                                        <TableCell>{row.weeklyhours}</TableCell>
-                                        <TableCell>{row.job}</TableCell>
-                                        <TableCell>{row.salary}</TableCell>
-                                        {/* <TableCell>
+                                        <TableCell className="font-medium">{row.ref_ext}</TableCell>
+                                        <TableCell>{row.user_login}</TableCell>
+                                        <TableCell>{row.datesp}</TableCell>
+                                        <TableCell>{row.dateep}</TableCell>
+                                        <TableCell>{row.amount}</TableCell>
+                                        <TableCell>{row.paye === true? "paye" : "non paye"}</TableCell>
+                                        <TableCell>
                                             <div className="flex justify-end gap-2">
-                                                <Button variant="outline" size="sm">
-                                                    Voir
+                                                <Button onClick={() => handleClickDetails(row)} variant="outline" size="sm">
+                                                    Voir details
                                                 </Button>
-                                                <Button size="sm">
-                                                    Modifier
-                                                </Button>
+                                                {/* <Button onClick={() => handleClickPayment(row)} size="sm">
+                                                    Payer
+                                                </Button> */}
                                             </div>
-                                        </TableCell> */}
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             )}
@@ -271,6 +280,19 @@ export default function ListUsersGeneratePaymentsAlea() {
                             </Button>
                         </div>
                     </form>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={isDialogDetailsOpen} onOpenChange={setIsDialogDetailsOpen}>
+                <DialogContent className="sm:max-w-lg">{/* CSS anilay ao ambony ihany aloha */}
+                    <DialogHeader>
+                    </DialogHeader>
+                    {(selectedSalary && selectedSalary.id !== undefined)? (
+                        <ListPaymentsBySalary idSalary={selectedSalary.id}/>
+                    ) : (
+                        <div className="text-center py-4 text-sm text-muted-foreground">
+                            Aucun salaire sélectionné.
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
         </div>
