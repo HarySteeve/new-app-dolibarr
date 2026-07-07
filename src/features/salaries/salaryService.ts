@@ -494,7 +494,7 @@ class SalaryService {
         }
          const salaryFiltered = results.filter((salary) => {
                 const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
-                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee;
+                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee && salary.paye === false;
             });
         const sortedSalaries = [...salaryFiltered].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
         return sortedSalaries;
@@ -504,7 +504,7 @@ class SalaryService {
         const allSalaries = await this.getSalaries();
         const salaryFiltered = allSalaries.filter((salary) => {
                 const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
-                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee;
+                return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee && salary.paye === false;
             });
         const sortedSalaries = [...salaryFiltered].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
         return sortedSalaries;
