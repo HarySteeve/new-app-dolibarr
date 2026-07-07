@@ -173,8 +173,12 @@ class PaymentsService {
         console.log(`[Purge Salaries]: Purge terminée avec succès. ${deletedCount}/${allPayments.length} /salaries/id/payments.`);
     }
 
-    async generatePaymentsMultiple(salariesFiltered: Salary[], idSalariesConcerned: any, amount: number): Promise<number> {
+    async generatePaymentsMultiple(salariesFiltered: Salary[], idSalariesConcerned: any, amount: number): Promise<{payments: Payments[], montant: number}> {
+        const results: Payments[] = [];
         let montant = amount;
+        if(salariesFiltered.length === 0) {
+            throw new Error("[Generate Payments Multiple Error]: aucuns salaires filtres");
+        }
         for(const salairePrioritaire of salariesFiltered) {
             if(montant <= 0) {
                 break;
@@ -196,62 +200,38 @@ class PaymentsService {
             }
             // console.log("=======PAYLOADS=======");
             // console.log(payload);
-            console.log("=======SALAIRES PRIORITAIRESS=======");
+            console.log("=======SALAIRES=======");
             console.log(salairePrioritaire);
-            // console.log("=======PAYMENTS PRIORITAIRESS=======");
-            // const payments = await this.createPayment(payload);
-            // console.log(payments);
-            montant = montant - (salairePrioritaire.amount - await paymentsService.getCurrentPaid(salairePrioritaire.id || 0) || 0);
+            console.log("=======PAYMENTS=======");
+            const payments = await this.createPayment(payload);
+            results.push(payments);
+            console.log(payments);
+            montant = montant - (payments.amount || 0);
             console.log(montant);
             idSalariesConcerned.add(salairePrioritaire.id || 0);
         }
-        return montant;
+        return {payments: results, montant: montant} ;
+        // return montant;
     }
 
     async createMultiplePayments(posteprioritaire: string, annee: number, mois: number, amount: number): Promise<Salary[]> {
         const salairesPrioritaires = await salaryService.getSalariesByPostePrioritaire(posteprioritaire, annee, mois);
         const idSalairesEffectues = new Set<number>();
-        const resteMontant = await this.generatePaymentsMultiple(salairesPrioritaires, idSalairesEffectues, amount);
+
+        const paymentsPioritaires = await this.generatePaymentsMultiple(salairesPrioritaires, idSalairesEffectues, amount);
+
+        const resteMontant = paymentsPioritaires.montant!;
+        // const resteMontant = paymentsPioritaires;
+
         if(resteMontant > 0) {
             const salairesMoisAnnee = await salaryService.getSalariesByYearMonth(annee, mois);
-            const nouveauResteMontant = await this.generatePaymentsMultiple(salairesMoisAnnee, )
+            const paymentsSecondaire = await this.generatePaymentsMultiple(salairesMoisAnnee, idSalairesEffectues, resteMontant);
+            console.log(`payments secondaire ${paymentsSecondaire.payments.length} payes`);
         }
 
-        // Mois et Annee
-        
-        for(const salaireMoisAnnee of salairesMoisAnnee) {
-            if(montant <= 0) {
-                break;
-            }
-            const payload: Payments = {
-                fk_salary: salaireMoisAnnee.id || 0,
-                amount: montant,
-                amounts: salaireMoisAnnee.id? {[salaireMoisAnnee.id]: `${montant}`} : {},
-                datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
-                datepaye: new Date().toISOString().split('T')[0],
-                fk_account: 2,
-                bank_account: 2,
-                accountid: 2,
-                datev: new Date().toISOString().split('T')[0],
-                paiementtype: 6,
-                fk_typepayment: 6,
-                chid: "",
-                num_payment: "",
-            }
-            // console.log("=======PAYLOADS=======");
-            // console.log(payload);
-            console.log("=======SALAIRES MOIS ANNEE=======");
-            console.log(salaireMoisAnnee);
-            // console.log("=======PAYMENTS MOIS ANNEE=======");
-            // const payments = await this.createPayment(payload);
-            // results.push(payments);
-            // console.log(payments);
-            // montant = montant - (payments.amount || 0);
-            // console.log(montant);
-            // idSalairesEffectues.add(salaireMoisAnnee.id || 0);
-        }
         const allsalaries = await salaryService.getSalaries();
         const finalSalaries = allsalaries.filter(salary => idSalairesEffectues.has(salary.id || 0));
+
         return finalSalaries;
     }
 
