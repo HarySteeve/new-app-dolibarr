@@ -22,6 +22,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCreatePaymentsMultiple } from "../../usePayments";
 import type { Salary } from "@/features/salaries/SalaryType";
 import ListPaymentsBySalary from "../ListPaymentsBySalary";
+import { UserAvatar } from "@/features/users/components/UserAvatar";
+import { Badge } from "@/components/ui/badge";
+import { Loader2 } from "lucide-react";
 
 export default function ListUsersGeneratePaymentsAlea() {
     const navigate = useNavigate();
@@ -37,11 +40,11 @@ export default function ListUsersGeneratePaymentsAlea() {
     const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);
     const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
     
-    const {data: users} = useGetUsers(activeFilters);
+    // const {data: users} = useGetUsers(activeFilters);
     const { data: posts } = useGetAllPosts();
     // const { mutateAsync: createAlea, isPending: isCreating } = useCreateSalariesAlea();
     // const { mutateAsync: transform, isPending } = useTransformInputAlea();
-    const { mutate: createPaymentsMultiples } = useCreatePaymentsMultiple();
+    const { mutate: createPaymentsMultiples, isPending: createPaymentsMultiplesPending } = useCreatePaymentsMultiple();
 
     const handleClickGenerateSalaries = () => {
         setIsDialogCreateSalaries(true);
@@ -158,9 +161,6 @@ export default function ListUsersGeneratePaymentsAlea() {
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
                     <h2 className="text-base font-medium">Liste Salaires concernes</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Liste des éléments.
-                    </p>
                 </div>
 
                 <div className="rounded-md border overflow-hidden">
@@ -191,19 +191,37 @@ export default function ListUsersGeneratePaymentsAlea() {
                             ) : (
                                 salaries?.map((row) => (
                                     <TableRow key={row.id}>
-                                        <TableCell>{row.id}</TableCell>
-                                        <TableCell className="font-medium">{row.ref_ext}</TableCell>
-                                        <TableCell>{row.user_login}</TableCell>
+                                        <TableCell className="font-mono text-xs">{row.id}</TableCell>
+                                        <TableCell className="font-medium text-primary">{row.ref_ext}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                {/* Récupération sécurisée de l'avatar */}
+                                                {row.id && <UserAvatar userId={row.id} login={row.user_login!} size="sm" />}
+                                                <span className="font-medium">{row.user_login!}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{row.datesp}</TableCell>
                                         <TableCell>{row.dateep}</TableCell>
-                                        <TableCell>{row.amount}</TableCell>
-                                        <TableCell>{row.paye === true? "paye" : "non paye"}</TableCell>
+                                        <TableCell className="font-medium">{row.amount}</TableCell>
+                                        <TableCell>
+                                            {/* Rendu visuel propre à l'aide de ton composant Badge */}
+                                            {row.paye ? (
+                                                <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                                                    Payé
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="secondary" className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                                                    Non payé
+                                                </Badge>
+                                            )}
+                                        </TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button onClick={() => handleClickDetails(row)} variant="outline" size="sm">
-                                                    Voir details
+                                                    Voir détails
                                                 </Button>
-                                                {/* <Button onClick={() => handleClickPayment(row)} size="sm">
+                                                {/* On peut désactiver le bouton si déjà payé, ou le laisser selon ta logique Dolibarr */}
+                                                {/* <Button aria-disabled={row.paye} onClick={() => handleClickPayment(row)} size="sm" disabled={row.paye}>
                                                     Payer
                                                 </Button> */}
                                             </div>
@@ -218,7 +236,7 @@ export default function ListUsersGeneratePaymentsAlea() {
             <Dialog open={isDialogCreateSalaries} onOpenChange={setIsDialogCreateSalaries}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Generer le payments pour {users?.length} employee(s)</DialogTitle>
+                        <DialogTitle>Generation de payments</DialogTitle>
                     </DialogHeader>
 
                     <form onSubmit={handleSubmintGenerateSalaries} className="space-y-4">
@@ -272,18 +290,25 @@ export default function ListUsersGeneratePaymentsAlea() {
 
                         {/* Actions */}
                         <div className="flex justify-end gap-2 pt-2">
-                            {/* <Button type="button" variant="outline">
+                            <Button onClick={() => setIsDialogCreateSalaries(false)} type="button" variant="outline">
                                 Annuler
-                            </Button> */}
+                            </Button>
                             <Button type="submit">
-                                Payer
+                                {createPaymentsMultiplesPending ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Traitement...
+                                    </>
+                                ) : (
+                                    "Payer"
+                                )}
                             </Button>
                         </div>
                     </form>
                 </DialogContent>
             </Dialog>
             <Dialog open={isDialogDetailsOpen} onOpenChange={setIsDialogDetailsOpen}>
-                <DialogContent className="sm:max-w-lg">{/* CSS anilay ao ambony ihany aloha */}
+                <DialogContent className="sm:max-w-2xl">{/* CSS anilay ao ambony ihany aloha */}
                     <DialogHeader>
                     </DialogHeader>
                     {(selectedSalary && selectedSalary.id !== undefined)? (
