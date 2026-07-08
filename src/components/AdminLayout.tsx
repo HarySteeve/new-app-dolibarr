@@ -10,7 +10,6 @@ import Dashboard from "@/features/dashboard/Dashboard";
 
 export default function AdminLayout() {
     const location = useLocation();
-    const navigate = useNavigate();
     
     const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
         dashboards: false,
@@ -45,7 +44,7 @@ export default function AdminLayout() {
         
             {/* ─── SIDEBAR STYLE GLPI 11 ─── */}
             <aside className="w-64 border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex flex-col justify-between shrink-0">
-                <div className="flex flex-col gap-6 overflow-y-auto max-h-[calc(100vh-80px)]">
+                <div className="sticky top-0 z-50 flex flex-col gap-6 overflow-y-auto max-h-[calc(100vh-80px)]">
                     {/* Logo */}
                     <div className="h-16 flex items-center px-6 border-b border-sidebar-border gap-2 shrink-0">
                         <div className="h-8 w-8 rounded-lg bg-sidebar-primary flex items-center justify-center font-bold text-sidebar-primary-foreground text-sm">
@@ -289,7 +288,7 @@ export default function AdminLayout() {
 
             {/* CONTENU PRINCIPAL */}
             <div className="flex flex-col flex-1 min-w-0">
-                <header className="h-16 border-b border-border bg-card text-card-foreground flex items-center justify-between px-6 shrink-0">
+                <header className="sticky top-0 z-50 h-16 border-b border-border bg-card text-card-foreground flex items-center justify-between px-6 shrink-0">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <span className="font-semibold text-foreground uppercase tracking-wider text-xs bg-muted px-2 py-0.5 rounded border">
                             Vue : {currentView === "back" ? "Admin (Back)" : "Standard (Front)"}
