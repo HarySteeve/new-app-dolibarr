@@ -26,11 +26,11 @@ class SalaryService {
         };
     }
     
-    async getAmountMajore(userid: number, salairejournalier: number, amount: number, startDateStr: string, endDateStr: string, majoration: number): Promise<number> {
-        const user = await userService.getUsers({id: userid});
+    async getAmountMajore(user: User, salairejournalier: number, amount: number, startDateStr: string, endDateStr: string, majoration: number): Promise<number> {
+        // const user = await userService.getUsers({id: userid});
         let userWeeklyHours = 0;
         if(user !== undefined) {
-            userWeeklyHours = user[0].weeklyhours;
+            userWeeklyHours = user.weeklyhours;
         }
 
         // Sécurité : si pas de salaire ou pas d'heures, pas de majoration possible
@@ -39,7 +39,7 @@ class SalaryService {
         }
 
         // 1. Réutilisation de votre fonction pour obtenir le total d'heures normales sur la période
-        const totalContractHours = await userService.calculateTotalHoursWorked(userid, startDateStr, endDateStr);
+        const totalContractHours = await userService.calculateTotalHoursWorked(user, startDateStr, endDateStr);
         
         // Si la période ne compte aucune heure de travail (ex: que du week-end), on s'arrête
         if (totalContractHours === 0) {
@@ -89,7 +89,7 @@ class SalaryService {
 
         let montantMajore = 0
         if(user) {
-            montantMajore = await this.getAmountMajore(user.id || 0, salairejournalier || 0, payload.amount, payload.datesp, payload.dateep, majoration || 0)
+            montantMajore = await this.getAmountMajore(user, salairejournalier || 0, payload.amount, payload.datesp, payload.dateep, majoration || 0)
         }
 
         const finalPayload = {...payload, fk_user: user?.id, array_options: {"options_ref_externe": refExt}, amount: payload.amount + montantMajore};
@@ -330,8 +330,24 @@ class SalaryService {
 
     async createSalaries(users: User[], payload: Salary): Promise<Salary[]> {
         const salariesCreated: Salary[] = [];
-        for(const user of users) {
-            salariesCreated.push(await this.createSalary({...payload, fk_user: user.ref_employee}))
+        
+        // 1. On récupère la liste une seule fois avant la boucle
+        const salaries = await this.getSalaries();
+        
+        // 2. On détermine le dernier refExt de départ
+        let currentRefExt = salaries.length > 0 ? salaries[salaries.length - 1].ref_ext : 0;
+
+        // 3. On boucle séquentiellement sur nos payloads
+        for (const user of users) {
+            // Si le payload demande un ref_ext automatique (égal à 0)
+            if (payload.ref_ext === 0) {
+                currentRefExt++; // On incrémente notre compteur local (+1, +2, +3...)
+                payload.ref_ext = currentRefExt; // On l'assigne au payload
+            }
+
+            // 4. On passe le payload mis à jour à createSalary
+            const newSalary = await this.createSalary({ ...payload, fk_user: user.ref_employee! });
+            salariesCreated.push(newSalary);
         }
         return salariesCreated;
     }
@@ -477,8 +493,24 @@ class SalaryService {
 
     async createSalariesAlea(payloads: Salary[], salairejournalier: number, majoration: number): Promise<Salary[]> {
         const salariesCreated: Salary[] = [];
-        for(const payload of payloads) {
-            salariesCreated.push(await this.createSalary({...payload}, salairejournalier, majoration))
+        
+        // 1. On récupère la liste une seule fois avant la boucle
+        const salaries = await this.getSalaries();
+        
+        // 2. On détermine le dernier refExt de départ
+        let currentRefExt = salaries.length > 0 ? salaries[salaries.length - 1].ref_ext : 0;
+
+        // 3. On boucle séquentiellement sur nos payloads
+        for (const payload of payloads) {
+            // Si le payload demande un ref_ext automatique (égal à 0)
+            if (payload.ref_ext === 0) {
+                currentRefExt++; // On incrémente notre compteur local (+1, +2, +3...)
+                payload.ref_ext = currentRefExt; // On l'assigne au payload
+            }
+
+            // 4. On passe le payload mis à jour à createSalary
+            const newSalary = await this.createSalary({ ...payload }, salairejournalier, majoration);
+            salariesCreated.push(newSalary);
         }
         return salariesCreated;
     }
