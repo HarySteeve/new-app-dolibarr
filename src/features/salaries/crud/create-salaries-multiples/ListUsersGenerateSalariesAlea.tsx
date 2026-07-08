@@ -269,13 +269,12 @@ export default function ListUsersGenerateSalariesAlea() {
                                 Annuler
                             </Button>
                             <Button type="submit" disabled={isCreating || isTransforming}>
-                                {isTransforming && (
+                                {isTransforming ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                         Generation des payloads...
                                     </>
-                                )}
-                                {isCreating ? (
+                                ) : isCreating ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                         Traitement...

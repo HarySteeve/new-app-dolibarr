@@ -61,6 +61,7 @@ export default function ListUsersGeneratePaymentsAlea() {
             onSuccess: (data) => {
                 setSalaries(data);
                 console.log("payments multiple avec succes");
+                setIsDialogCreateSalaries(false);
                 // navigate("/salaries");
             },
             onError: (error) => {
