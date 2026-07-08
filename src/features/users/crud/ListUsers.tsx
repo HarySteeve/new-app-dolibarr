@@ -20,6 +20,7 @@ import { useState } from "react";
 import type { UserSearchCriteria } from "../UserType";
 import UserFilters from "../components/UserFilters";
 import { UserAvatar } from "../components/UserAvatar";
+import { Badge } from "@/components/ui/badge";
 
 export default function ListUsers() {
     const [activeFilters, setActiveFilters] = useState<UserSearchCriteria>({});
@@ -99,9 +100,9 @@ export default function ListUsers() {
                                         </TableCell>
                                         <TableCell>{row.weeklyhours}h</TableCell>
                                         <TableCell>
-                                            {/* <span className="inline-flex items-center text-sm"> */}
-                                                {row.job || "Non renseigné"}
-                                            {/* </span> */}
+                                            <Badge variant="secondary" className="bg-emerald-500/15 text-accent-foreground">
+                                                    {row.job}
+                                            </Badge>
                                         </TableCell>
                                         <TableCell className="font-medium">{row.salary}</TableCell>
                                         <TableCell>
