@@ -13,7 +13,7 @@ export const useCreateSalaryPayments = () => {
     >({
         mutationFn: async ({ payload, onProgress }) => {
             const salaryPaymentsCreated: SalaryPaymentsInterface[] = [];
-            const batchSize = 5;
+            const batchSize = 1;
             const total = payload.length;
 
             for (let i = 0; i < total; i += batchSize) {
