@@ -25,6 +25,7 @@ import type { Payments } from "../payments/PaymentsType";
 import { paymentsService } from "../payments/payementsService";
 import { useCreatePayment } from "../payments/usePayments";
 import ListPaymentsBySalary from "../payments/crud/ListPaymentsBySalary";
+import { Loader2 } from "lucide-react";
 
 export default function ListSalaries() {
     const navigate = useNavigate();
@@ -216,7 +217,14 @@ export default function ListSalaries() {
                                 Annuler
                             </Button>
                             <Button type="submit" disabled={isCreatePaymentsLoading}>
-                                {isCreatePaymentsLoading? "Traitement..." : "Payer"}
+                                {isCreatePaymentsLoading ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Traitement...
+                                    </>
+                                ) : (
+                                    "Payer"
+                                )}
                             </Button>
                         </div>
                     </form>
