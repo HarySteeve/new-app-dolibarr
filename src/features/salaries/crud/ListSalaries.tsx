@@ -244,7 +244,7 @@ export default function ListSalaries() {
                 </DialogContent>
             </Dialog>
             <Dialog open={isDialogDetailsOpen} onOpenChange={setIsDialogDetailsOpen}>
-                <DialogContent className="sm:max-w-lg">{/* CSS anilay ao ambony ihany aloha */}
+                <DialogContent className="sm:max-w-2xl">{/* CSS anilay ao ambony ihany aloha */}
                     <DialogHeader>
                     </DialogHeader>
                     {(selectedSalary && selectedSalary.id !== undefined)? (

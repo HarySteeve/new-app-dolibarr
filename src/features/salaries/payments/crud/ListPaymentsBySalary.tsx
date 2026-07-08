@@ -86,7 +86,7 @@ export default function ListPaymentsBySalary({ idSalary }: ListPaymentsBySalaryP
                             ) : (
                                 payments?.map((row) => (
                                     <TableRow key={row.id}>
-                                        <TableCell>{row.id}</TableCell>
+                                        <TableCell className="font-mono text-xs">{row.id}</TableCell>
                                         <TableCell className="font-medium">{row.datepaye}</TableCell>
                                         <TableCell>{row.amount}</TableCell>
                                         {/* <TableCell>
