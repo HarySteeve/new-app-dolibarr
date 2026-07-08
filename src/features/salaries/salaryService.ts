@@ -76,6 +76,8 @@ class SalaryService {
             totalMajorationAmount += dayMajorationBonus;
         });
 
+        // eto ilay totalMajorationAmount atao * nbWeekEnd * majorationWeekEnd
+
         return totalMajorationAmount;
     }
 

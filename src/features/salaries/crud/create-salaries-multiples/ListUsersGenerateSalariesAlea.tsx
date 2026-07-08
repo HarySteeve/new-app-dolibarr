@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { UserAvatar } from "@/features/users/components/UserAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 export default function ListUsersGenerateSalariesAlea() {
     const navigate = useNavigate();
@@ -31,6 +32,9 @@ export default function ListUsersGenerateSalariesAlea() {
         annee: "",
         salairejournalier: "",
         majoration: "",
+        isSamedi: false,
+        isDimanche: false,
+        majorationWeekEnd: "",
     });
     
     const {data: users} = useGetUsers(activeFilters);
@@ -252,7 +256,7 @@ export default function ListUsersGenerateSalariesAlea() {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="dialog-reference">Majoration</Label>
+                            <Label htmlFor="dialog-reference">Majoration Jour Ferie</Label>
                             <Input
                                 id="dialog-reference"
                                 type="text"
@@ -262,6 +266,44 @@ export default function ListUsersGenerateSalariesAlea() {
                                 placeholder="Ex: 0.1"
                             />
                         </div>
+
+                        <div className="flex items-center justify-between rounded-md border p-4">
+                            <div className="space-y-1">
+                            <p className="font-medium">Travaille le:</p>
+                            </div>
+
+                            <Label htmlFor="recursing">Samedi?</Label>
+                            <Switch
+                                id="recursing"
+                                checked={formDataDialog.isSamedi}
+                                onCheckedChange={(checked) =>
+                                    SetFormDataDialog((prev) => ({ ...prev, isSamedi: checked }))
+                                }
+                            />
+
+                            <Label htmlFor="recursing">Dimanche?</Label>
+                            <Switch
+                                id="chome"
+                                checked={formDataDialog.isDimanche}
+                                onCheckedChange={(checked) =>
+                                    SetFormDataDialog((prev) => ({ ...prev, isDimanche: checked }))
+                                }
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="dialog-reference">Majoration Week End</Label>
+                            <Input
+                                id="dialog-reference"
+                                disabled={formDataDialog.isSamedi === false && formDataDialog.isDimanche === false}
+                                type="text"
+                                inputMode="decimal"
+                                value={formDataDialog.majoration}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, majoration: e.target.value}))}
+                                placeholder="Ex: 0.1"
+                            />
+                        </div>
+
 
                         {/* Actions */}
                         <div className="flex justify-end gap-2 pt-2">
