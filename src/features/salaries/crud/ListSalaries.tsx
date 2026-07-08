@@ -26,6 +26,7 @@ import { paymentsService } from "../payments/payementsService";
 import { useCreatePayment } from "../payments/usePayments";
 import ListPaymentsBySalary from "../payments/crud/ListPaymentsBySalary";
 import { Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export default function ListSalaries() {
     const navigate = useNavigate();
@@ -156,19 +157,31 @@ export default function ListSalaries() {
                             ) : (
                                 salaries?.map((row) => (
                                     <TableRow key={row.id}>
-                                        <TableCell>{row.id}</TableCell>
-                                        <TableCell className="font-medium">{row.ref_ext}</TableCell>
+                                        <TableCell className="font-mono text-xs">{row.id}</TableCell>
+                                        <TableCell className="font-medium text-primary">{row.ref_ext}</TableCell>
                                         <TableCell>{row.user_login}</TableCell>
                                         <TableCell>{row.datesp}</TableCell>
                                         <TableCell>{row.dateep}</TableCell>
-                                        <TableCell>{row.amount}</TableCell>
-                                        <TableCell>{row.paye ? "paye" : "non paye"}</TableCell>
+                                        <TableCell className="font-medium">{row.amount}</TableCell>
+                                        <TableCell>
+                                            {/* Rendu visuel propre à l'aide de ton composant Badge */}
+                                            {row.paye ? (
+                                                <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                                                    Payé
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="secondary" className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                                                    Non payé
+                                                </Badge>
+                                            )}
+                                        </TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button onClick={() => handleClickDetails(row)} variant="outline" size="sm">
-                                                    Voir details
+                                                    Voir détails
                                                 </Button>
-                                                <Button onClick={() => handleClickPayment(row)} size="sm">
+                                                {/* On peut désactiver le bouton si déjà payé, ou le laisser selon ta logique Dolibarr */}
+                                                <Button aria-disabled={row.paye} onClick={() => handleClickPayment(row)} size="sm" disabled={row.paye}>
                                                     Payer
                                                 </Button>
                                             </div>
