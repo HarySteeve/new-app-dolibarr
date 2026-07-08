@@ -30,7 +30,7 @@ export default function ListSalaries() {
     const navigate = useNavigate();
     const { data: salaries } = useGetSalaries();
 
-    const { mutate: createPayments } = useCreatePayment();
+    const { mutate: createPayments, isPending: isCreatePaymentsLoading } = useCreatePayment();
 
     const [formDataDialog, SetFormDataDialog] = useState({
         amounts: "",
@@ -212,11 +212,11 @@ export default function ListSalaries() {
 
                         {/* Actions */}
                         <div className="flex justify-end gap-2 pt-2">
-                            {/* <Button type="button" variant="outline">
+                            <Button type="button" onClick={() => setIsDialogPaymentsOpen(false)} variant="outline">
                                 Annuler
-                            </Button> */}
-                            <Button type="submit">
-                                Payer
+                            </Button>
+                            <Button type="submit" disabled={isCreatePaymentsLoading}>
+                                {isCreatePaymentsLoading? "Traitement..." : "Payer"}
                             </Button>
                         </div>
                     </form>
