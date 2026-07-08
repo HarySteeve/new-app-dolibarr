@@ -18,6 +18,9 @@ import type { Salary } from "../../SalaryType";
 import { salaryService } from "../../salaryService";
 import { useCreateSalariesAlea, useTransformInputAlea } from "../../useSalary";
 import { useNavigate } from "react-router-dom";
+import { UserAvatar } from "@/features/users/components/UserAvatar";
+import { Badge } from "@/components/ui/badge";
+import { Loader2 } from "lucide-react";
 
 export default function ListUsersGenerateSalariesAlea() {
     const navigate = useNavigate();
@@ -32,7 +35,7 @@ export default function ListUsersGenerateSalariesAlea() {
     
     const {data: users} = useGetUsers(activeFilters);
     const { mutateAsync: createAlea, isPending: isCreating } = useCreateSalariesAlea();
-    const { mutateAsync: transform, isPending } = useTransformInputAlea();
+    const { mutateAsync: transform, isPending: isTransforming } = useTransformInputAlea();
 
     const handleClickGenerateSalaries = () => {
         setIsDialogCreateSalaries(true);
@@ -135,21 +138,24 @@ export default function ListUsersGenerateSalariesAlea() {
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
                     <h2 className="text-base font-medium">Résultats</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Liste des collaborateurs et comptes enregistrés.
+                    </p>
                 </div>
 
                 <div className="rounded-md border overflow-hidden">
                     <Table className="w-full whitespace-nowrap">
-                        <TableHeader className="bg-muted">
+                        <TableHeader className="bg-muted/50">
                             <TableRow>
-                                <TableHead>ID</TableHead>
-                                <TableHead>Ref Employee</TableHead>
+                                <TableHead className="w-[80px]">ID</TableHead>
+                                <TableHead>Ref</TableHead>
                                 <TableHead>Identifiant</TableHead>
                                 <TableHead>Nom</TableHead>
                                 <TableHead>Genre</TableHead>
-                                <TableHead>Heure par semaine</TableHead>
+                                <TableHead>Heures / semaine</TableHead>
                                 <TableHead>Poste</TableHead>
-                                <TableHead>salaire</TableHead>
-                                {/* <TableHead className="w-[1%]">Actions</TableHead> */}
+                                <TableHead>Salaire Base</TableHead>
+                                {/* <TableHead className="w-[1%] text-center">Actions</TableHead> */}
                             </TableRow>
                         </TableHeader>
 
@@ -157,7 +163,7 @@ export default function ListUsersGenerateSalariesAlea() {
                             {users?.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={7}
+                                        colSpan={9} // Ajusté à 9 pour couvrir toutes les colonnes déclarées
                                         className="py-8 text-center text-muted-foreground"
                                     >
                                         Aucun résultat trouvé.
@@ -166,14 +172,26 @@ export default function ListUsersGenerateSalariesAlea() {
                             ) : (
                                 users?.map((row) => (
                                     <TableRow key={row.id}>
-                                        <TableCell>{row.id}</TableCell>
-                                        <TableCell className="font-medium">{row.ref_employee}</TableCell>
-                                        <TableCell>{row.login}</TableCell>
+                                        <TableCell className="font-mono text-xs">{row.id}</TableCell>
+                                        <TableCell className="font-medium text-primary">{row.ref_employee}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                {/* Récupération sécurisée de l'avatar */}
+                                                {row.id && <UserAvatar userId={row.id} login={row.login} size="sm" />}
+                                                <span className="font-medium">{row.login}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{row.lastname}</TableCell>
-                                        <TableCell>{row.gender}</TableCell>
-                                        <TableCell>{row.weeklyhours}</TableCell>
-                                        <TableCell>{row.job}</TableCell>
-                                        <TableCell>{row.salary}</TableCell>
+                                        <TableCell>
+                                            {row.gender === "homme" ? "Homme" : "Femme"}
+                                        </TableCell>
+                                        <TableCell>{row.weeklyhours}h</TableCell>
+                                        <TableCell>
+                                            <Badge variant="secondary" className="bg-emerald-500/15 text-accent-foreground">
+                                                    {row.job}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="font-medium">{row.salary}</TableCell>
                                         {/* <TableCell>
                                             <div className="flex justify-end gap-2">
                                                 <Button variant="outline" size="sm">
@@ -247,11 +265,24 @@ export default function ListUsersGenerateSalariesAlea() {
 
                         {/* Actions */}
                         <div className="flex justify-end gap-2 pt-2">
-                            {/* <Button type="button" variant="outline">
+                            <Button  onClick={() => setIsDialogCreateSalaries(false)} type="button" variant="outline">
                                 Annuler
-                            </Button> */}
-                            <Button type="submit">
-                                Generer
+                            </Button>
+                            <Button type="submit" disabled={isCreating || isTransforming}>
+                                {isTransforming && (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Generation des payloads...
+                                    </>
+                                )}
+                                {isCreating ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Traitement...
+                                    </>
+                                ) : (
+                                    "Generer"
+                                )}
                             </Button>
                         </div>
                     </form>
