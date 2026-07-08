@@ -27,6 +27,7 @@ import { useCreatePayment } from "../payments/usePayments";
 import ListPaymentsBySalary from "../payments/crud/ListPaymentsBySalary";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/features/users/components/UserAvatar";
 
 export default function ListSalaries() {
     const navigate = useNavigate();
@@ -159,7 +160,13 @@ export default function ListSalaries() {
                                     <TableRow key={row.id}>
                                         <TableCell className="font-mono text-xs">{row.id}</TableCell>
                                         <TableCell className="font-medium text-primary">{row.ref_ext}</TableCell>
-                                        <TableCell>{row.user_login}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                {/* Récupération sécurisée de l'avatar */}
+                                                {row.id && <UserAvatar userId={row.id} login={row.user_login!} size="sm" />}
+                                                <span className="font-medium">{row.user_login!}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{row.datesp}</TableCell>
                                         <TableCell>{row.dateep}</TableCell>
                                         <TableCell className="font-medium">{row.amount}</TableCell>
