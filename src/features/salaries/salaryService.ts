@@ -445,7 +445,9 @@ class SalaryService {
         users: User[] | undefined, 
         mois: number, 
         annee: number, 
-        salairejournalier: number
+        salairejournalier: number,
+        isSamedi: boolean,
+        isDimanche: boolean
     ): Promise<Salary[]> {
         
         const results: Salary[] = [];
@@ -472,12 +474,12 @@ class SalaryService {
                 if (!intervall.datesp || !intervall.dateep) continue;
 
                 // Calcul mathématique exact du nombre de jours inclus dans l'intervalle
-                const start = new Date(intervall.datesp);
-                const end = new Date(intervall.dateep);
-                const diffInTime = end.getTime() - start.getTime();
+                // const start = new Date(intervall.datesp);
+                // const end = new Date(intervall.dateep);
+                // const diffInTime = end.getTime() - start.getTime();
                 
                 // +1 pour inclure inclusivement le jour de début et de fin
-                const totalDaysInGap = Math.round(diffInTime / (1000 * 60 * 60 * 24)) + 1; 
+                const totalDaysInGap = dateUtils.getNbJourOuvrable(intervall.datesp, intervall.dateep) + dateUtils.getNbWeekEnd(intervall.datesp, intervall.dateep, isSamedi, isDimanche); 
 
                 results.push({
                     datesp: intervall.datesp,

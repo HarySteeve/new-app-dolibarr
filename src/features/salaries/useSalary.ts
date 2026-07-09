@@ -125,9 +125,9 @@ export const useCreateSalaries = () => {
 export const useTransformInputAlea = () => {
     const queryClient = useQueryClient();
 
-    return useMutation<Salary[], Error, { users: User[] | undefined, mois: number, annee: number, salairejournalier: number }>({
-        mutationFn: ({ users, mois, annee, salairejournalier }) => 
-            salaryService.transformInputAlea(users, mois, annee, salairejournalier),
+    return useMutation<Salary[], Error, { users: User[] | undefined, mois: number, annee: number, salairejournalier: number, isSamedi: boolean, isDimanche: boolean }>({
+        mutationFn: ({ users, mois, annee, salairejournalier, isSamedi, isDimanche }) => 
+            salaryService.transformInputAlea(users, mois, annee, salairejournalier, isSamedi, isDimanche),
     });
 };
 

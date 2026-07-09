@@ -33,6 +33,26 @@ class DateUtils {
         return date.getDay() === 6 || date.getDay() === 0; 
     }
 
+    getNbJourOuvrable(dateDebutStr: string, dateFinStr: string): number {
+        const dateDebut = new Date(dateDebutStr);
+        const dateFin = new Date(dateFinStr);
+        const unJourEnMillisecondes = 24 * 60 * 60 * 1000;
+        dateDebut.setHours(0, 0, 0, 0);
+        dateFin.setHours(0, 0, 0, 0);
+
+        const diffJours = ((dateFin.getTime() - dateDebut.getTime()) / unJourEnMillisecondes) + 1;
+        let count = 0;
+        for(let i = 0; i < diffJours; i++) {
+            const jourActuel = (dateDebut.getDay() + i) % 7;
+            if(jourActuel === 6 || jourActuel === 0) {
+                continue;
+            }
+            count++;
+        }
+        return count;
+
+    }
+
     getNbWeekEnd(dateDebutStr: string, dateFinStr: string, isSamedi: boolean, isDimanche: boolean): number {
         const dateDebut = new Date(dateDebutStr);
         const dateFin = new Date(dateFinStr);

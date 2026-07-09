@@ -54,7 +54,9 @@ export default function ListUsersGenerateSalariesAlea() {
                 users, 
                 mois: Number(formDataDialog.mois), 
                 annee: Number(formDataDialog.annee), 
-                salairejournalier: Number(formDataDialog.salairejournalier)
+                salairejournalier: Number(formDataDialog.salairejournalier),
+                isSamedi: formDataDialog.isSamedi,
+                isDimanche: formDataDialog.isDimanche,
             });
 
             console.log("Intervalles d'aléa calculés :", generatedPayloads);
