@@ -64,7 +64,10 @@ export default function ListUsersGenerateSalariesAlea() {
             const salariesCreated = await createAlea({ 
                 payloads: generatedPayloads, 
                 salairejournalier: Number(formDataDialog.salairejournalier),
-                majoration: majorationValue 
+                majoration: majorationValue,
+                isSamedi: formDataDialog.isSamedi,
+                isDimanche: formDataDialog.isDimanche,
+                majorationWeekEnd: Number(formDataDialog.majorationWeekEnd),
             });
 
             console.log("Salaires d'aléa enregistrés en BDD avec succès !", salariesCreated);
@@ -298,8 +301,8 @@ export default function ListUsersGenerateSalariesAlea() {
                                 disabled={formDataDialog.isSamedi === false && formDataDialog.isDimanche === false}
                                 type="text"
                                 inputMode="decimal"
-                                value={formDataDialog.majoration}
-                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, majoration: e.target.value}))}
+                                value={formDataDialog.majorationWeekEnd}
+                                onChange={(e) => SetFormDataDialog((prev) => ({...prev, majorationWeekEnd: e.target.value}))}
                                 placeholder="Ex: 0.1"
                             />
                         </div>

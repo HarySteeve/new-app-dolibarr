@@ -26,7 +26,7 @@ class SalaryService {
         };
     }
     
-    async getAmountMajore(user: User, salairejournalier: number, amount: number, startDateStr: string, endDateStr: string, majoration: number): Promise<number> {
+    async getAmountMajore(user: User, salairejournalier: number, amount: number, startDateStr: string, endDateStr: string, majoration: number, isSamedi: boolean, isDimanche: boolean, majorationWeekEnd: number): Promise<number> {
         // const user = await userService.getUsers({id: userid});
         let userWeeklyHours = 0;
         if(user !== undefined) {
@@ -55,7 +55,7 @@ class SalaryService {
         // 4. Réutilisation de votre fonction pour récupérer les jours fériés hors week-end
         let holidaysInPeriod = [];
         try {
-            holidaysInPeriod = await holidayService.getHolidaysExcludingWeekends(startDateStr, endDateStr);
+            holidaysInPeriod = await holidayService.getHolidaysBetween(startDateStr, endDateStr);
         } catch (error) {
             console.error("Erreur lors de la récupération des jours fériés :", error);
             return 0;
@@ -65,8 +65,10 @@ class SalaryService {
         let totalMajorationAmount = 0;
 
         holidaysInPeriod.forEach((holiday) => {
-            const taux = majoration;
-            
+            let taux = majoration;
+            if((isSamedi || isDimanche) && dateUtils.isWeekEnd(holiday.day, holiday.month, holiday.specificYear!)) {
+                taux = Math.max(majoration, majorationWeekEnd);
+            }
             // Valeur financière d'un jour normal avec le taux horaire de ce contrat
             // const standardDayAmount = hoursPerDay * hourlyRate;
             
@@ -77,11 +79,11 @@ class SalaryService {
         });
 
         // eto ilay totalMajorationAmount atao * nbWeekEnd * majorationWeekEnd
-
+        totalMajorationAmount += salairejournalier * dateUtils.getNbWeekEnd(startDateStr, endDateStr, isSamedi, isDimanche) * majorationWeekEnd;
         return totalMajorationAmount;
     }
 
-    async createSalary(payload: Salary, salairejournalier?: number, majoration?: number): Promise<Salary> {
+    async createSalary(payload: Salary, salairejournalier?: number, majoration?: number, isSamedi?: boolean, isDimanche?: boolean, majorationWeekEnd?: number): Promise<Salary> {
         const user = await userService.getUserByRefEmployee(payload.fk_user);
         let refExt = payload.ref_ext;
         if(payload.ref_ext === 0) {
@@ -91,10 +93,12 @@ class SalaryService {
 
         let montantMajore = 0
         if(user) {
-            montantMajore = await this.getAmountMajore(user, salairejournalier || 0, payload.amount, payload.datesp, payload.dateep, majoration || 0)
+            montantMajore = await this.getAmountMajore(user, salairejournalier || 0, payload.amount, payload.datesp, payload.dateep, majoration || 0, isSamedi || false, isDimanche || false, majorationWeekEnd || 0);
         }
 
         const finalPayload = {...payload, fk_user: user?.id, array_options: {"options_ref_externe": refExt}, amount: payload.amount + montantMajore};
+        console.log("-----PAYLOADSS FINALL------");
+        console.log(finalPayload);
         const response = await apiFetchPost<number>(`/salaries`, finalPayload);
 
         if(!response.success || !response.data) {
@@ -493,7 +497,7 @@ class SalaryService {
         return results;
     }
 
-    async createSalariesAlea(payloads: Salary[], salairejournalier: number, majoration: number): Promise<Salary[]> {
+    async createSalariesAlea(payloads: Salary[], salairejournalier: number, majoration: number, isSamedi: boolean, isDimanche: boolean, majorationWeekEnd: number): Promise<Salary[]> {
         const salariesCreated: Salary[] = [];
         
         // 1. On récupère la liste une seule fois avant la boucle
@@ -511,7 +515,7 @@ class SalaryService {
             }
 
             // 4. On passe le payload mis à jour à createSalary
-            const newSalary = await this.createSalary({ ...payload }, salairejournalier, majoration);
+            const newSalary = await this.createSalary({ ...payload }, salairejournalier, majoration, isSamedi, isDimanche, majorationWeekEnd);
             salariesCreated.push(newSalary);
         }
         return salariesCreated;

@@ -134,9 +134,16 @@ export const useTransformInputAlea = () => {
 export const useCreateSalariesAlea = () => {
     const queryClient = useQueryClient();
 
-    return useMutation<Salary[], Error, { payloads: Salary[]; salairejournalier: number ;majoration: number }>({
-        mutationFn: ({ payloads, salairejournalier, majoration }) => 
-            salaryService.createSalariesAlea(payloads, salairejournalier ,majoration),
+    return useMutation<Salary[], Error, { 
+        payloads: Salary[],
+        salairejournalier: number, 
+        majoration: number, 
+        isSamedi: boolean, 
+        isDimanche: boolean, 
+        majorationWeekEnd: number 
+    }>({
+        mutationFn: ({ payloads, salairejournalier, majoration, isSamedi, isDimanche, majorationWeekEnd }) => 
+            salaryService.createSalariesAlea(payloads, salairejournalier ,majoration, isSamedi, isDimanche, majorationWeekEnd),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: SALARIES_KEY });
         },
