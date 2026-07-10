@@ -3,6 +3,7 @@ import {
     Table,
     TableBody,
     TableCell,
+    TableFooter,
     TableHead,
     TableHeader,
     TableRow,
@@ -11,6 +12,7 @@ import { useGetUsers } from "@/features/users/useUser";
 import { useGetSalaries } from "../useSalary";
 import { CrossedTableCell } from "./CrossedTableCell"; 
 import { salaryService } from "../salaryService";
+import { CrossedTableFooterCell } from "./CrossedTableFooterCell";
 // import { salaryService } from "../salaryService";
 
 export default function ListSalariesUserMoisAnneeAlea() {
@@ -90,6 +92,22 @@ export default function ListSalariesUserMoisAnneeAlea() {
                                 ))
                             )}
                         </TableBody>
+                        {/* 3. Ajout du pied de page contenant les totaux par colonne */}
+                        {uniqueMonthsYears.length > 0 && (
+                            <TableFooter className="border-t bg-muted/50 font-bold">
+                                <TableRow>
+                                    <TableCell className="text-sm font-semibold">Total Général</TableCell>
+                                    {allUsers.map((user) => (
+                                        <CrossedTableFooterCell
+                                            key={`footer-${user.id}`}
+                                            allSalaries={allSalaries}
+                                            userId={user.id!}
+                                            periods={uniqueMonthsYears}
+                                        />
+                                    ))}
+                                </TableRow>
+                            </TableFooter>
+                        )}
                     </Table>
                 </div>
             </section>
