@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
     Table,
     TableBody,
@@ -8,16 +8,22 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
 import { useGetUsers } from "@/features/users/useUser";
 import { useGetSalaries } from "../useSalary";
 import { CrossedTableCell } from "./CrossedTableCell"; 
 import { salaryService } from "../salaryService";
 import { CrossedTableFooterCell } from "./CrossedTableFooterCell";
+import { Button } from "@/components/ui/button";
+import { CreditCard } from "lucide-react";
+import { Label } from "@/components/ui/label";
 // import { salaryService } from "../salaryService";
 
 export default function ListSalariesUserMoisAnneeAlea() {
     const { data: allSalaries = [], isLoading: salariesLoading } = useGetSalaries();
     const { data: allUsers = [], isLoading: usersLoading } = useGetUsers();
+
+    const [pourcentage, setPourcentage] = useState<string>("");
 
     // Génération synchrone et unique de la liste des mois/années présents
     const uniqueMonthsYears = useMemo(() => {
@@ -30,6 +36,11 @@ export default function ListSalariesUserMoisAnneeAlea() {
         return <div className="p-8 text-center text-sm text-muted-foreground">Chargement des structures...</div>;
     }
 
+    const handlePayRow = (m: number, a: number) => {
+        console.log(`Payer TOUS les utilisateurs pour la période : ${m}-${a}`);
+        // Exemple : openModal({ mois: m, annee: a, userId: "all" })
+    };
+
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -37,6 +48,16 @@ export default function ListSalariesUserMoisAnneeAlea() {
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Tableau croisé des restes à payer
                     </h1>
+                </div>
+                <div className="space-y-1">
+                    <Label htmlFor="pourcentage">Pourcentage</Label>
+                    <Input
+                        id="pourcentage"
+                        type="text"
+                        inputMode="decimal"
+                        onChange={(e) => {setPourcentage(e.target.value)}}
+                        placeholder="1 - 100"
+                    />
                 </div>
             </div>
 
@@ -51,11 +72,29 @@ export default function ListSalariesUserMoisAnneeAlea() {
                         <TableHeader className="bg-muted">
                             <TableRow>
                                 <TableHead className="w-[150px]">Mois / Année</TableHead>
-                                {allUsers.map((user) => (
-                                    <TableHead key={user.id}>
-                                        {user.lastname}
-                                    </TableHead>
-                                ))}
+                                {allUsers.map((user) => {
+                                    // Fonction déclenchée au clic sur la colonne
+                                    const handlePayColumn = (userId: number) => {
+                                        console.log(`Payer TOUTES les périodes pour l'ID Utilisateur : ${userId}`);
+                                        // Exemple : navigate(`/payments/batch?userId=${userId}`)
+                                    };
+
+                                    return (
+                                        <TableHead key={user.id} className="py-3">
+                                            <div className="flex flex-col gap-1 items-start">
+                                                <span className="font-semibold text-foreground">{user.lastname}</span>
+                                                <Button 
+                                                    size="xs" 
+                                                    variant="link" 
+                                                    className="h-auto p-0 text-[11px] text-amber-600 dark:text-amber-500 hover:text-amber-700 font-normal"
+                                                    onClick={() => handlePayColumn(user.id!)}
+                                                >
+                                                    Tout payer
+                                                </Button>
+                                            </div>
+                                        </TableHead>
+                                    );
+                                })}
                             </TableRow>
                         </TableHeader>
 
@@ -76,6 +115,14 @@ export default function ListSalariesUserMoisAnneeAlea() {
                                         {/* Colonne 1 : Label de la période */}
                                         <TableCell className="font-mono font-medium text-sm">
                                             {period.mois.toString().padStart(2, "0")}-{period.annee}
+                                            <Button 
+                                                size="xs" 
+                                                variant="ghost" 
+                                                className="h-7 px-2 text-xs text-primary"
+                                                onClick={() => handlePayRow(period.mois, period.annee)}
+                                            >
+                                                <CreditCard className="mr-1 h-3 w-3" /> Payer
+                                            </Button>
                                         </TableCell>
 
                                         {/* Multi-colonnes : Rendu asynchrone des cellules utilisateurs */}
