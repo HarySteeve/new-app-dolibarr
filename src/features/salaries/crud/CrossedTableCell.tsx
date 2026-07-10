@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { TableCell } from "@/components/ui/table";
 import type { Salary } from "@/features/salaries/SalaryType";
 import { salaryService } from "../salaryService";
+import { useGetCrossTable } from "../useSalary";
+import { useNavigate } from "react-router-dom";
 
 // Supposons que vos fonctions viennent d'un service importé :
 // import { salaryService } from "../salaryService";
@@ -14,12 +16,9 @@ interface CrossedTableCellProps {
 }
 
 export function CrossedTableCell({ allSalaries, userId, annee, mois }: CrossedTableCellProps) {
+    const navigate = useNavigate();
     // Appel TanStack Query isolé par cellule
-    const { data, isLoading } = useQuery({
-        queryKey: ["salaries", "crossed-cell", userId, annee, mois],
-        queryFn: () => salaryService.getSalariesByYearMonthUser(allSalaries, userId, annee, mois),
-        enabled: allSalaries.length > 0, // Ne s'exécute que si on a des salaires
-    });
+    const { data, isLoading } = useGetCrossTable(allSalaries, userId, annee, mois);
 
     if (isLoading) {
         return <TableCell className="text-xs text-muted-foreground animate-pulse">...</TableCell>;
@@ -30,8 +29,12 @@ export function CrossedTableCell({ allSalaries, userId, annee, mois }: CrossedTa
         return <TableCell className="text-muted-foreground/50 text-sm">0 €</TableCell>;
     }
 
+    const handleCellClick = () => {
+        navigate(`/salaries/alea/details?userId=${userId}&annee=${annee}&mois=${mois}`);
+    };
+
     return (
-        <TableCell className="font-medium text-sm">
+        <TableCell onClick={handleCellClick} className="font-medium text-sm">
             <span className="text-amber-600 dark:text-amber-500">
                 {data.restePayer.toLocaleString()} €
             </span>

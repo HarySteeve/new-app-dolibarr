@@ -149,3 +149,11 @@ export const useCreateSalariesAlea = () => {
         },
     });
 };
+
+export const useGetCrossTable = (allSalaries: Salary[], userId: number, annee: number, mois: number) => {
+    return useQuery({
+        queryKey: ["salaries", "crossed-cell", userId, annee, mois],
+        queryFn: () => salaryService.getSalariesByYearMonthUser(allSalaries, userId, annee, mois),
+        enabled: allSalaries.length > 0, // Ne s'exécute que si on a des salaires
+    });
+}
