@@ -21,3 +21,14 @@ export interface SalaryPerMonth {
     month: number,
     amount: number,
 }
+
+export interface SalaireMoisAnneeUser {
+    mois: number,
+    annee: number,
+    salaireUser: {
+        idUser: number,
+        salaries: Salary[],
+        total: number,
+        restePayer: number,
+    }
+}

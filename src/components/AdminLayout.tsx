@@ -193,6 +193,19 @@ export default function AdminLayout() {
                                     )}
 
                                     {currentView === "back" && (
+                                        <Link to="/salaries/alea" className="w-full">
+                                        <Button
+                                            variant={isActive("/salaries/alea") ? "secondary" : "ghost"}
+                                            className={`w-full justify-start h-9 text-sm px-3 ${
+                                                isActive("/salaries/alea") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground/80"
+                                            }`}
+                                        >
+                                            Liste Salaires Alea
+                                        </Button>
+                                        </Link>
+                                    )}
+
+                                    {currentView === "back" && (
                                         <Link to="/salaries/users" className="w-full">
                                         <Button
                                             variant={isActive("/salaries/users") ? "secondary" : "ghost"}

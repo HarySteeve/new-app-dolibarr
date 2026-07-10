@@ -16,6 +16,7 @@ import DetailPageTemplate from "@/features/_templates/DetailPageTemplate";
 import DetailsUser from "@/features/users/crud/DetailsUser";
 import ListUsersGenerateSalariesAlea from "@/features/salaries/crud/create-salaries-multiples/ListUsersGenerateSalariesAlea";
 import ListUsersGeneratePaymentsAlea from "@/features/salaries/payments/crud/create-payment-multiples/ListUsersGeneratePaymentsAlea";
+import ListSalariesUserMoisAnneeAlea from "@/features/salaries/crud/ListSalariesUserMoisAnneeAlea";
 
 const AppRouter = () => {
   return (
@@ -33,6 +34,7 @@ const AppRouter = () => {
                 <Route path="/users/:idUser" element={<DetailsUser />} />
                 <Route path="/salaries" element={<ListSalaries />} />
                 <Route path="/salaries/create" element={<CreateSalary />} />
+                <Route path="/salaries/alea" element={<ListSalariesUserMoisAnneeAlea />} />
                 <Route path="/salaries/users" element={<ListUsersGenerateSalaries />} />
                 <Route path="/salaries/users/alea" element={<ListUsersGenerateSalariesAlea />} />
                 <Route path="/payments/users/alea" element={<ListUsersGeneratePaymentsAlea />} />

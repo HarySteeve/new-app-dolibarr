@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { salaryService } from "./salaryService";
-import type { Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
+import type { SalaireMoisAnneeUser, Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
 import type { User } from "../users/UserType";
 
 // Clé de cache partagée pour React Query

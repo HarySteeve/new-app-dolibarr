@@ -1,10 +1,21 @@
 import { apiFetchDelete, apiFetchGet, apiFetchPost, apiFetchPut } from "@/api/dolibarrApi";
-import type { Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
+import type { SalaireMoisAnneeUser, Salary, SalaryPerGender, SalaryPerMonth } from "./SalaryType";
 import { dateUtils } from "@/utils/dateUtils";
 import { userService } from "../users/userService";
 import { paymentsService } from "./payments/payementsService";
 import type { User } from "../users/UserType";
 import { holidayService } from "../holidays/holidayService";
+
+interface SalariesCalculationResult {
+    salaries: Salary[];
+    total: number;
+    restePayer: number;
+}
+
+interface MonthYearGroup {
+    mois: number;
+    annee: number;
+}
 
 class SalaryService {
     async mapToSalary(rawData: any): Promise<Salary> {
@@ -548,6 +559,76 @@ class SalaryService {
             });
         const sortedSalaries = [...salaryFiltered].sort((a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime());
         return sortedSalaries;
+    }
+
+    getUniqueMonthsYearsList(allSalaries: Salary[]): MonthYearGroup[] {
+        const uniqueKeys = new Set<string>();
+        const result: MonthYearGroup[] = [];
+
+        for (const salary of allSalaries) {
+            if (!salary.datesp) continue;
+
+            const dateParts = salary.datesp.split("-");
+            const annee = Number(dateParts[0]);
+            const mois = Number(dateParts[1]);
+            const key = `${mois}-${annee}`;
+
+            // Si la combinaison mois-année n'a pas encore été enregistrée
+            if (!uniqueKeys.has(key)) {
+                uniqueKeys.add(key);
+                result.push({ mois, annee });
+            }
+        }
+
+        // Optionnel : Trier du plus récent au plus ancien
+        return result.sort((a, b) => {
+            if (a.annee !== b.annee) return b.annee - a.annee;
+            return b.mois - a.mois;
+        });
+    }
+
+    async getSalariesByYearMonthUser(
+        allSalaries: Salary[], 
+        userId: number, 
+        annee: number, 
+        mois: number
+    ): Promise<SalariesCalculationResult> {
+        
+        // 1. Filtrer les salaires correspondants à l'utilisateur, au mois et à l'année
+        const salaryFiltered = allSalaries.filter((salary) => {
+            if (!salary.datesp) return false;
+            const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
+            return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee && salary.fk_user === userId;
+        });
+        
+        // 2. Trier les salaires filtrés par date croissante
+        const sortedSalaries = [...salaryFiltered].sort(
+            (a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime()
+        );
+
+        let totalAmount = 0;
+        let totalRestePayer = 0;
+
+        // 3. Boucler sur les salaires triés pour calculer les totaux financiers
+        // On utilise for...of pour pouvoir utiliser "await" correctement à l'intérieur
+        for (const salary of sortedSalaries) {
+            // Cumuler le montant brut
+            totalAmount += salary.amount || 0;
+
+            // Récupérer le montant déjà payé pour ce salaire précis via le service
+            const currentPaid = await paymentsService.getCurrentPaid(salary.id!);
+
+            // Calculer le reste à payer pour ce salaire et l'ajouter au cumul global
+            const restePourCeSalaire = (salary.amount || 0) - currentPaid;
+            totalRestePayer += restePourCeSalaire;
+        }
+
+        // 4. Retourner l'objet contenant toutes les informations regroupées
+        return {
+            salaries: sortedSalaries,
+            total: totalAmount,
+            restePayer: totalRestePayer
+        };
     }
 }
 
