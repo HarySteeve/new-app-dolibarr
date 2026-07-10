@@ -8,7 +8,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useGetAllPosts, useGetUsers } from "@/features/users/useUser";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { UserSearchCriteria } from "@/features/users/UserType";
 import UserFilters from "@/features/users/components/UserFilters";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,6 +25,15 @@ import ListPaymentsBySalary from "../ListPaymentsBySalary";
 import { UserAvatar } from "@/features/users/components/UserAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import ListPaymentsBySalaryGrouped from "../ListPaymentsBySalaryGrouped";
+
+// Interface représentant une ligne groupée par utilisateur
+interface GroupedUserSalary {
+    fk_user: number;
+    user_login: string;
+    totalAmount: number;
+    salaries: Salary[]; // On garde l'historique des salaires pour la modale
+}
 
 export default function ListUsersGeneratePaymentsAlea() {
     const navigate = useNavigate();
@@ -39,13 +48,41 @@ export default function ListUsersGeneratePaymentsAlea() {
     const [salaries, setSalaries] = useState<Salary[]>([]);
     const [isDialogDetailsOpen, setIsDialogDetailsOpen] = useState<boolean>(false);
     const [selectedSalary, setSelectedSalary] = useState<Salary | null>(null);
+
+    const [isDialogDetailsGroupedOpen, setIsDialogDetailsGroupedOpen] = useState<boolean>(false);
+    // On stocke l'utilisateur groupé sélectionné au lieu d'un seul salaire
+    const [selectedUserGroup, setSelectedUserGroup] = useState<GroupedUserSalary | null>(null);
     
     // const {data: users} = useGetUsers(activeFilters);
     const { data: posts } = useGetAllPosts();
     // const { mutateAsync: createAlea, isPending: isCreating } = useCreateSalariesAlea();
     // const { mutateAsync: transform, isPending } = useTransformInputAlea();
-    const { mutate: createPaymentsMultiples, isPending: createPaymentsMultiplesPending } = useCreatePaymentsMultiple();
+    // const { mutate: createPaymentsMultiples, isPending: createPaymentsMultiplesPending } = useCreatePaymentsMultiple();
+    const { mutateAsync: createPaymentsMultiples, isPending: createPaymentsMultiplesPending } = useCreatePaymentsMultiple();
+    
+    // Logique de regroupement des salaires par utilisateur
+    const groupedSalaries = useMemo(() => {
+        const groups: Record<number, GroupedUserSalary> = {};
 
+        salaries.forEach((salary) => {
+            const userId = salary.fk_user;
+            const userLogin = salary.user_login || `User #${userId}`;
+
+            if (!groups[userId]) {
+                groups[userId] = {
+                    fk_user: userId,
+                    user_login: userLogin,
+                    totalAmount: 0,
+                    salaries: []
+                };
+            }
+            groups[userId].totalAmount += salary.amount;
+            groups[userId].salaries.push(salary);
+        });
+
+        return Object.values(groups);
+    }, [salaries]);
+    
     const handleClickGenerateSalaries = () => {
         setIsDialogCreateSalaries(true);
     };
@@ -55,19 +92,39 @@ export default function ListUsersGeneratePaymentsAlea() {
         setIsDialogDetailsOpen(true);
     }
 
+    const handleClickDetailsGrouped = (group: GroupedUserSalary) => {
+        setSelectedUserGroup(group);
+        setIsDialogDetailsGroupedOpen(true);
+    };
+
     const handleSubmintGenerateSalaries = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        createPaymentsMultiples({posteprioritaire: postePrioritaire, annee: Number(formDataDialog.annee), mois: Number(formDataDialog.mois), montant: Number(formDataDialog.montant)},{
-            onSuccess: (data) => {
-                setSalaries(data);
-                console.log("payments multiple avec succes");
+        try {
+            const salariesConcerned = await createPaymentsMultiples({
+                posteprioritaire: postePrioritaire, 
+                annee: Number(formDataDialog.annee), 
+                mois: Number(formDataDialog.mois), 
+                montant: Number(formDataDialog.montant)
+            });
+            if (salariesConcerned) {
+                setSalaries(salariesConcerned);
                 setIsDialogCreateSalaries(false);
-                // navigate("/salaries");
-            },
-            onError: (error) => {
-                console.error("Erreur creation payments multiples: " + error);
             }
-        });
+        } catch (error) {
+            console.error(error);
+        }
+        // e.preventDefault();
+        // createPaymentsMultiples({posteprioritaire: postePrioritaire, annee: Number(formDataDialog.annee), mois: Number(formDataDialog.mois), montant: Number(formDataDialog.montant)},{
+        //     onSuccess: (data) => {
+        //         setSalaries(data);
+        //         console.log("payments multiple avec succes");
+        //         setIsDialogCreateSalaries(false);
+        //         // navigate("/salaries");
+        //     },
+        //     onError: (error) => {
+        //         console.error("Erreur creation payments multiples: " + error);
+        //     }
+        // });
         // try {
         //     // 1. Génération locale/calcul des payloads (Salary[]) à combler
         //     const generatedPayloads = await transform({
@@ -159,6 +216,57 @@ export default function ListUsersGeneratePaymentsAlea() {
             {/* <UserFilters onSearch={setActiveFilters}/> */}
 
             {/* Bloc tableau */}
+            <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
+                <div className="space-y-1">
+                    <h2 className="text-base font-medium">Liste des Salaires par Utilisateur</h2>
+                </div>
+
+                <div className="rounded-md border overflow-hidden">
+                    <Table className="w-full whitespace-nowrap">
+                        <TableHeader className="bg-muted">
+                            <TableRow>
+                                <TableHead>ID Utilisateur</TableHead>
+                                <TableHead>Utilisateur</TableHead>
+                                <TableHead>Nombre de contrats/Salaires</TableHead>
+                                <TableHead>Montant Cumulé</TableHead>
+                                <TableHead className="w-[1%] text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+
+                        <TableBody>
+                            {groupedSalaries.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                                        Aucun résultat trouvé.
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                groupedSalaries.map((row) => (
+                                    <TableRow key={row.fk_user}>
+                                        <TableCell className="font-mono text-xs">{row.fk_user}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <UserAvatar userId={row.fk_user} login={row.user_login} size="sm" />
+                                                <span className="font-medium">{row.user_login}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{row.salaries.length}</TableCell>
+                                        <TableCell className="font-semibold text-primary">
+                                            {row.totalAmount.toLocaleString()} €
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button onClick={() => handleClickDetailsGrouped(row)} variant="outline" size="sm">
+                                                Voir détails
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
+            </section>
+
             <section className="rounded-lg border bg-card p-4 shadow-sm space-y-4">
                 <div className="space-y-1">
                     <h2 className="text-base font-medium">Liste Salaires concernes</h2>
@@ -306,6 +414,18 @@ export default function ListUsersGeneratePaymentsAlea() {
                             </Button>
                         </div>
                     </form>
+                </DialogContent>
+            </Dialog>
+            {/* Dialog Détails Groupés */}
+            <Dialog open={isDialogDetailsGroupedOpen} onOpenChange={setIsDialogDetailsGroupedOpen}>
+                <DialogContent className="sm:max-w-3xl">
+                    {selectedUserGroup ? (
+                        <ListPaymentsBySalaryGrouped salaries={selectedUserGroup.salaries} />
+                    ) : (
+                        <div className="text-center py-4 text-sm text-muted-foreground">
+                            Aucun utilisateur sélectionné.
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
             <Dialog open={isDialogDetailsOpen} onOpenChange={setIsDialogDetailsOpen}>
