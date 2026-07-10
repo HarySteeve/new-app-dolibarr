@@ -23,8 +23,14 @@ interface PaymentRowLoaderProps {
 function PaymentRowLoader({ salary, onPaymentsCalculated }: PaymentRowLoaderProps) {
     const { data: payments } = useGetPaymentsBySalary(salary.id!);
 
+    const todayStr = new Date().toLocaleDateString("fr-CA"); // Génère directement "YYYY-MM-DD"
+    console.log(`DATE TODAY ${todayStr}`);
+
+    // 2. Filtrer les paiements pour ne garder que ceux d'aujourd'hui
+    const todayPayments = payments?.filter((p) => p.datepaye === todayStr) || [];
+
     // Calculer le total payé pour CE salaire précis dès que les données arrivent
-    const currentSalaryTotalPaid = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0;
+    const currentSalaryTotalPaid = todayPayments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0;
 
     // Notifier le composant parent dès que la valeur change
     useEffect(() => {
@@ -37,7 +43,7 @@ function PaymentRowLoader({ salary, onPaymentsCalculated }: PaymentRowLoaderProp
 
     return (
         <>
-            {payments.map((row) => (
+            {todayPayments.map((row) => (
                 <TableRow key={row.id}>
                     <TableCell className="font-mono text-xs">{row.id}</TableCell>
                     <TableCell className="text-xs font-medium text-muted-foreground">
@@ -94,10 +100,10 @@ export default function ListPaymentsBySalaryGrouped({ salaries }: ListPaymentsBy
                             <span className="font-semibold text-emerald-600">{totalPaid.toLocaleString()} €</span>
                         </p>
                         <p className="hidden sm:block">•</p>
-                        <p>
+                        {/* <p>
                             Reste à payer :{" "}
                             <span className="font-semibold tracking-tight text-amber-600 dark:text-amber-500">{restToPaid.toLocaleString()} €</span>
-                        </p>
+                        </p> */}
                         {/* <h2 className="text-xl font-bold tracking-tight text-amber-600 dark:text-amber-500">
                             Reste à payer : {restToPaid.toLocaleString()} €
                         </h2> */}
