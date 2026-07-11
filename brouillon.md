@@ -237,3 +237,54 @@ generer salaire salaire/j, majoration, mois, annee
 asiana case a coche anakiroa samedi dimanche -> coche reo, miasa samedi sy dimanche izany
 asiana majoration ray samedi sy dimanche
 raha ohatra ka mitotona amin'ny we ilay jf dia ilay max(majoration) no alaina
+
+
+ref_salaire	ref_employe	genre	poste	date_debut	date_fin	montant
+1	1	Homme	Comptable	01/03/26	08/03/26	890
+2	1	Homme	Comptable	02/03/26	21/03/26	780
+3	1	Homme	Comptable	01/02/24	29/02/24	500
+4	2	Femme	Technicien	01/02/24	01/02/24	20
+5	4	Homme	Technicien	01/02/24	09/02/24	220
+6	2	Femme	Technicien	02/02/24	15/02/24	300
+7	4	Homme	Technicien	10/02/24	20/02/24	200
+8	4	Homme	Technicien	13/02/24	20/02/24	200
+9	2	Femme	Technicien	16/02/24	19/02/24	120
+10	2	Femme	Technicien	20/02/24	21/02/24	100
+11	4	Homme	Technicien	21/02/24	29/02/24	240
+12	2	Femme	Technicien	22/02/24	26/02/24	160
+13	2	Femme	Technicien	27/02/24	29/02/24	150
+14	2	Femme	Technicien	01/03/26	08/03/26	677.56
+
+Homme	3030
+Femme	1527.56
+
+------------------------
+
+ref_salaire	ref_employe	genre	poste	date_debut	date_fin	montant	paiement				
+1	1	Homme	Comptable	01/03/26	08/03/26	890	{["08/03/26",890]}				
+2	1	Homme	Comptable	02/03/26	21/03/26	780	{["08/03/26",480],["08/03/26",300]}				
+3	1	Homme	Comptable	01/02/24	29/02/24	500	{["08/05/26",200]}				
+4	2	Femme	Technicien	01/02/24	01/02/24	20					
+5	4	Homme	Technicien	01/02/24	09/02/24	220					
+6	2	Femme	Technicien	02/02/24	15/02/24	300					
+7	4	Homme	Technicien	10/02/24	20/02/24	200					
+8	4	Homme	Technicien	13/02/24	20/02/24	200					
+9	2	Femme	Technicien	16/02/24	19/02/24	120					
+10	2	Femme	Technicien	20/02/24	21/02/24	100					
+11	4	Homme	Technicien	21/02/24	29/02/24	240					
+12	2	Femme	Technicien	22/02/24	26/02/24	160					
+13	2	Femme	Technicien	27/02/24	29/02/24	150	40				
+14	2	Femme	Technicien	01/03/26	08/03/26	677.56					
+                                            
+                                salaire journalier	20		
+    Homme	3030						majoration	100.00%	majoration we	100.00%
+    Femme	1527.56						valeur finale	20		20
+                                            
+                                jour ferie		        isSamedi	TRUE
+                 						14/02/24		isDimanche	TRUE
+                        				22/02/24			
+
+page ray tableau ray
+mois syo
+
+
