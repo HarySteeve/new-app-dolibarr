@@ -12,7 +12,7 @@ interface SalariesCalculationResult {
     restePayer: number;
 }
 
-interface MonthYearGroup {
+export interface MonthYearGroup {
     mois: number;
     annee: number;
 }
@@ -561,6 +561,29 @@ class SalaryService {
         return sortedSalaries;
     }
 
+    async getSalariesByMonthAndYearWithUsers(allSalaries: Salary[], mois: number, annee: number, users: User[]): Promise<Salary[]> {
+        const results: Salary[] = [];
+        for(const user of users) {
+            const salaries = await this.getSalariesByYearMonthUserNonPaye(allSalaries, user.id || 0, annee, mois);
+            for(const salary of salaries.salaries) {
+                results.push(salary);
+            }
+        }
+        return results;
+    }
+
+    async getSalariesByUserWithMonthYears(allSalaries: Salary[], user: User, monthYearGroups: MonthYearGroup[]): Promise<Salary[]> {
+        const results: Salary[] = [];
+        for(const monthYearGroup of monthYearGroups) {
+            let salaries =  await this.getSalariesByYearMonthUserNonPaye(allSalaries, user.id || 0, monthYearGroup.annee, monthYearGroup.mois);
+            for(const salary of salaries.salaries) {
+                console.log("SALARY: " + salary);
+                results.push(salary);
+            }
+        }
+        return results;
+    }
+
     getUniqueMonthsYearsList(allSalaries: Salary[]): MonthYearGroup[] {
         const uniqueKeys = new Set<string>();
         const result: MonthYearGroup[] = [];
@@ -594,11 +617,57 @@ class SalaryService {
         mois: number
     ): Promise<SalariesCalculationResult> {
         
+        console.log(`Userid: ${userId}, annee: ${annee}, mois: ${mois}`);
         // 1. Filtrer les salaires correspondants à l'utilisateur, au mois et à l'année
         const salaryFiltered = allSalaries.filter((salary) => {
             if (!salary.datesp) return false;
             const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
             return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee && salary.fk_user === userId;
+        });
+        
+        // 2. Trier les salaires filtrés par date croissante
+        const sortedSalaries = [...salaryFiltered].sort(
+            (a, b) => new Date(a.datesp).getTime() - new Date(b.datesp).getTime()
+        );
+
+        let totalAmount = 0;
+        let totalRestePayer = 0;
+
+        // 3. Boucler sur les salaires triés pour calculer les totaux financiers
+        // On utilise for...of pour pouvoir utiliser "await" correctement à l'intérieur
+        for (const salary of sortedSalaries) {
+            // Cumuler le montant brut
+            totalAmount += salary.amount || 0;
+
+            // Récupérer le montant déjà payé pour ce salaire précis via le service
+            const currentPaid = await paymentsService.getCurrentPaid(salary.id!);
+
+            // Calculer le reste à payer pour ce salaire et l'ajouter au cumul global
+            const restePourCeSalaire = (salary.amount || 0) - currentPaid;
+            totalRestePayer += restePourCeSalaire;
+        }
+
+        // 4. Retourner l'objet contenant toutes les informations regroupées
+        return {
+            salaries: sortedSalaries,
+            total: totalAmount,
+            restePayer: totalRestePayer
+        };
+    }
+
+    async getSalariesByYearMonthUserNonPaye(
+        allSalaries: Salary[], 
+        userId: number, 
+        annee: number, 
+        mois: number
+    ): Promise<SalariesCalculationResult> {
+        
+        console.log(`Userid: ${userId}, annee: ${annee}, mois: ${mois}`);
+        // 1. Filtrer les salaires correspondants à l'utilisateur, au mois et à l'année
+        const salaryFiltered = allSalaries.filter((salary) => {
+            if (!salary.datesp) return false;
+            const dateParts = salary.datesp.split("-"); // [YYYY, MM, DD]
+            return Number(dateParts[1]) === mois && Number(dateParts[0]) === annee && salary.fk_user === userId && salary.paye === false;
         });
         
         // 2. Trier les salaires filtrés par date croissante

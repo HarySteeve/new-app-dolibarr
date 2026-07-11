@@ -17,11 +17,14 @@ import { CrossedTableFooterCell } from "./CrossedTableFooterCell";
 import { Button } from "@/components/ui/button";
 import { CreditCard } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { useCreateMultiplePaymentsCrossedForMonthYearGroups, useCreateMultiplePaymentsCrossedForUsers } from "../payments/usePayments";
 // import { salaryService } from "../salaryService";
 
 export default function ListSalariesUserMoisAnneeAlea() {
     const { data: allSalaries = [], isLoading: salariesLoading } = useGetSalaries();
     const { data: allUsers = [], isLoading: usersLoading } = useGetUsers();
+    const { mutate: createMultiplePaymentsCrossedForUsers , isPending: isPaymentsForUsers} = useCreateMultiplePaymentsCrossedForUsers();
+    const { mutate: createMultiplePaymentsCrossedForMonthYearGroups , isPending: isPaymentsForMonthYearGroups} = useCreateMultiplePaymentsCrossedForMonthYearGroups();
 
     const [pourcentage, setPourcentage] = useState<string>("");
 
@@ -38,6 +41,18 @@ export default function ListSalariesUserMoisAnneeAlea() {
 
     const handlePayRow = (m: number, a: number) => {
         console.log(`Payer TOUS les utilisateurs pour la période : ${m}-${a}`);
+        const confirmFirst = window.confirm(
+            "TOUT PAYER?"
+        );
+    
+        if (!confirmFirst) return;
+        createMultiplePaymentsCrossedForUsers({pourcentage: Number(pourcentage), users: allUsers, monthYearGroup: {mois: m, annee: a}},{
+            onSuccess: (data) => {
+                console.log("Payments effectues avec succes " + data.length);
+            }, onError: (error) => {
+                throw new Error("[erreur creation payment lignes]: " + error)
+            }
+        })
         // Exemple : openModal({ mois: m, annee: a, userId: "all" })
     };
 
@@ -76,6 +91,21 @@ export default function ListSalariesUserMoisAnneeAlea() {
                                     // Fonction déclenchée au clic sur la colonne
                                     const handlePayColumn = (userId: number) => {
                                         console.log(`Payer TOUTES les périodes pour l'ID Utilisateur : ${userId}`);
+                                        const confirmFirst = window.confirm(
+                                            "TOUT PAYER?"
+                                        );
+                                    
+                                        if (!confirmFirst) return;
+                                        console.log(`LENGHT: ${uniqueMonthsYears.length}`);
+                                        uniqueMonthsYears.map((x) => console.log(`mois: ${x.mois}, annee: ${x.annee}`))
+                                        console.log(`USERS: ${user.lastname}`)
+                                        createMultiplePaymentsCrossedForMonthYearGroups({pourcentage: Number(pourcentage), user: user, monthYearGroups: uniqueMonthsYears}, {
+                                            onSuccess: (data) => {
+                                                console.log("Payments succes " + data.length)
+                                            }, onError: (error) => {
+                                                throw new Error("[erreur payments colonnes]:" + error);
+                                            }
+                                        })
                                         // Exemple : navigate(`/payments/batch?userId=${userId}`)
                                     };
 

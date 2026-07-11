@@ -3,6 +3,8 @@ import type { Payments } from "./PaymentsType";
 import { paymentsService } from "./payementsService";
 import { SALARIES_KEY } from "../useSalary";
 import type { Salary } from "../SalaryType";
+import type { User } from "@/features/users/UserType";
+import type { MonthYearGroup } from "../salaryService";
 
 // Clé de cache partagée pour React Query
 export const PAYMENTS_KEY = ["Payments"] as const;
@@ -87,6 +89,30 @@ export const useCreatePaymentsMultiple = () => {
 
     return useMutation<Salary[], Error, { posteprioritaire: string, annee: number, mois: number, montant: number }>({
         mutationFn: ({ posteprioritaire, annee, mois, montant }) => paymentsService.createMultiplePayments(posteprioritaire, annee, mois, montant),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY})
+            // Invalide la liste globale des paiements
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+        }
+    });
+}
+
+export const useCreateMultiplePaymentsCrossedForUsers = () => {
+    const queryClient = useQueryClient();
+    return useMutation<Payments[], Error, {pourcentage: number, users: User[], monthYearGroup?: MonthYearGroup}>({
+        mutationFn: ({pourcentage, users, monthYearGroup}) => paymentsService.createMultiplePaymentsCrossedForUsers(pourcentage, users, monthYearGroup),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: SALARIES_KEY})
+            // Invalide la liste globale des paiements
+            queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY });
+        }
+    });
+}
+
+export const useCreateMultiplePaymentsCrossedForMonthYearGroups = () => {
+    const queryClient = useQueryClient();
+    return useMutation<Payments[], Error, {pourcentage: number, user: User, monthYearGroups: MonthYearGroup[]}>({
+        mutationFn: ({pourcentage, user, monthYearGroups}) => paymentsService.createMultiplePaymentsCrossedForMonthYearGroups(pourcentage, user, monthYearGroups),
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: SALARIES_KEY})
             // Invalide la liste globale des paiements

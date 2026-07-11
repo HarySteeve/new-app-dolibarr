@@ -1,8 +1,10 @@
 import { apiFetchGet, apiFetchPost, apiFetchPut, apiFetchDelete } from "@/api/dolibarrApi";
-import { salaryService } from "../salaryService";
+import { salaryService, type MonthYearGroup } from "../salaryService";
 import type { Payments } from "./PaymentsType";
 import { dateUtils } from "@/utils/dateUtils";
 import type { Salary } from "../SalaryType";
+import type { User } from "@/features/users/UserType";
+import { Users } from "lucide-react";
 
 class PaymentsService {
     // Méthode utilitaire pour mapper les données brutes de Dolibarr vers ton interface Payments
@@ -45,11 +47,13 @@ class PaymentsService {
         if (!salary) throw new Error(`Salaire introuvable avec l'ID ${fkSalary}`);
 
         const currentPaid = await this.getCurrentPaid(fkSalary);
+        console.log(`Current paid: ${currentPaid}`)
         const toPaid = salary.amount - currentPaid;
+        console.log(`To paid: ${toPaid}`)
 
         let montant = 0.0;
 
-        if (toPaid > amount) {
+        if (toPaid >= amount) {
             montant = amount
             console.log("MONTANTTT IFF- " + montant);
         } else {
@@ -212,6 +216,62 @@ class PaymentsService {
         }
         return {payments: results, montant: montant} ;
         // return montant;
+    }
+
+    async generatePaymentsMultipleCrossed(salaries: Salary[], pourcentage: number): Promise<Payments[]> {
+        console.log(`POURCENTEGA: ${pourcentage}`)
+        const results: Payments[] = [];
+        if(salaries.length === 0) {
+            throw new Error("[Generate Payments Multiple Error]: aucuns salaires filtres");
+        }
+        for(const salary of salaries) {
+            const currentPaid = await paymentsService.getCurrentPaid(salary.id || 0);
+            const montant = (salary.amount - currentPaid) * (pourcentage / 100);
+            console.log(`AMOUNT: ${montant}`)
+            const payload: Payments = {
+                fk_salary: salary.id || 0,
+                amount: montant,
+                amounts: salary.id? {[salary.id]: `${montant}`} : {},
+                datep: new Date().toISOString().split('T')[0], // Aujourd'hui au format "yyyy-MM-dd"
+                datepaye: new Date().toISOString().split('T')[0],
+                fk_account: 2,
+                bank_account: 2,
+                accountid: 2,
+                datev: new Date().toISOString().split('T')[0],
+                paiementtype: 6,
+                fk_typepayment: 6,
+                chid: "",
+                num_payment: "",
+            }
+            // console.log("=======PAYLOADS=======");
+            // console.log(payload);
+            console.log("=======SALAIRES=======");
+            console.log(salary);
+            console.log("=======PAYMENTS=======");
+            const payments = await this.createPayment(payload);
+            results.push(payments);
+            console.log(payments);
+            console.log(montant);
+        }
+        return results;
+    }
+
+    async createMultiplePaymentsCrossedForUsers(pourcentage: number, users?: User[], monthYearGroup?: MonthYearGroup): Promise<Payments[]> {
+        const allSalaries = await salaryService.getSalaries();
+        let salaries: Salary[] = [];
+        if(users !== undefined && monthYearGroup !== undefined) {
+            salaries = await salaryService.getSalariesByMonthAndYearWithUsers(allSalaries, monthYearGroup.mois, monthYearGroup.annee, users);
+        }
+        const results = this.generatePaymentsMultipleCrossed(salaries, pourcentage);
+        return results
+    }
+
+    async createMultiplePaymentsCrossedForMonthYearGroups(pourcentage: number, user: User, monthYearGroups: MonthYearGroup[]): Promise<Payments[]> {
+        const allSalaries = await salaryService.getSalaries();
+        allSalaries.map((salary) => console.log(salary));
+        const salaries = await salaryService.getSalariesByUserWithMonthYears(allSalaries, user, monthYearGroups);
+        const results = this.generatePaymentsMultipleCrossed(salaries, pourcentage);
+        return results
     }
 
     async createMultiplePayments(posteprioritaire: string, annee: number, mois: number, amount: number): Promise<Salary[]> {
